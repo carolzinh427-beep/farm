@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { PRODUCTS, ES_CITIES } from './data/products';
 import { Product, CartItem } from './types';
+import { fetchProductsFromSupabase } from './lib/supabase';
+import { AdminPanel } from './components/AdminPanel';
 import { Navbar } from './components/Navbar';
 import { HeroSlider } from './components/HeroSlider';
 import { BenefitStrip } from './components/BenefitStrip';
@@ -28,6 +30,24 @@ import {
 } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const [products, setProducts] = useState<Product[]>(() => {
+    try {
+      const cached = localStorage.getItem('gf_products_cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return PRODUCTS;
+  });
+  const [isSupabaseSynced, setIsSupabaseSynced] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname === '/admin' || window.location.hash === '#admin';
+  });
+
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isPrescriptionOpen, setIsPrescriptionOpen] = useState(false);
@@ -38,6 +58,59 @@ export const App: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const loadFromSupabase = useCallback(async () => {
+    const remote = await fetchProductsFromSupabase();
+    if (remote && remote.length > 0) {
+      setProducts(remote);
+      setIsSupabaseSynced(true);
+      try {
+        localStorage.setItem('gf_products_cache', JSON.stringify(remote));
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFromSupabase();
+  }, [loadFromSupabase]);
+
+  useEffect(() => {
+    const checkRoute = () => {
+      const open = window.location.pathname === '/admin' || window.location.hash === '#admin';
+      setIsAdminOpen(open);
+    };
+    window.addEventListener('hashchange', checkRoute);
+    window.addEventListener('popstate', checkRoute);
+    return () => {
+      window.removeEventListener('hashchange', checkRoute);
+      window.removeEventListener('popstate', checkRoute);
+    };
+  }, []);
+
+  const handleOpenAdmin = () => {
+    window.location.hash = '#admin';
+    setIsAdminOpen(true);
+  };
+
+  const handleCloseAdmin = () => {
+    if (window.location.pathname === '/admin') {
+      window.history.pushState({}, '', '/');
+    } else if (window.location.hash === '#admin') {
+      window.history.pushState({}, '', window.location.pathname);
+    }
+    setIsAdminOpen(false);
+  };
+
+  const handleProductsChange = (nextProducts: Product[]) => {
+    setProducts(nextProducts);
+    try {
+      localStorage.setItem('gf_products_cache', JSON.stringify(nextProducts));
+    } catch {
+      // ignore
+    }
+  };
 
   // Cart operations
   const handleAddToCart = (product: Product) => {
@@ -75,49 +148,60 @@ export const App: React.FC = () => {
 
   // Filtered products for search or category selection
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (product.dosage && product.dosage.toLowerCase().includes(searchQuery.toLowerCase()));
+        product.name.toLowerCase().includes(q) ||
+        product.brand.toLowerCase().includes(q) ||
+        (product.description && product.description.toLowerCase().includes(q)) ||
+        (product.dosage && product.dosage.toLowerCase().includes(q));
 
       const matchesCategory =
         selectedCategory === 'todos' ||
-        (selectedCategory === 'ofertas' ? Boolean(product.discountPercentage && product.discountPercentage >= 20) : product.category === selectedCategory);
+        (selectedCategory === 'ofertas' ? Boolean(product.discountPercentage && product.discountPercentage >= 15) : product.category === selectedCategory);
 
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [products, searchQuery, selectedCategory]);
 
   // Carousels data
   const blackFridayDeals = useMemo(() => {
-    // Sort by discount percentage descending
-    return [...PRODUCTS].sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0));
-  }, []);
+    return [...products].sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0));
+  }, [products]);
 
-  const bestSellers = useMemo(() => {
-    return [...PRODUCTS].sort((a, b) => b.reviewsCount - a.reviewsCount);
-  }, []);
-
-  // Most purchased items with social proof & high daily demand
   const mostPurchased = useMemo(() => {
     const priorityOrder = ['1', '2', '5', '4', '7', '9', '6', '3', '10', '11', '12', '8'];
-    return priorityOrder
-      .map((id) => PRODUCTS.find((p) => p.id === id))
+    const ordered = priorityOrder
+      .map((id) => products.find((p) => p.id === id))
       .filter((p): p is Product => Boolean(p));
-  }, []);
+    const extras = products.filter((p) => !priorityOrder.includes(p.id));
+    return [...extras, ...ordered];
+  }, [products]);
 
   const dermocareProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => p.category === 'dermocosmeticos' || p.category === 'cuidados');
-  }, []);
+    return products.filter((p) => p.category === 'dermocosmeticos' || p.category === 'cuidados');
+  }, [products]);
 
-  // Personalized suggestions for user
   const suggestedProducts = useMemo(() => {
     const recOrder = ['6', '5', '3', '4', '1', '7', '10', '11', '9', '2', '12', '8'];
-    return recOrder
-      .map((id) => PRODUCTS.find((p) => p.id === id))
+    const ordered = recOrder
+      .map((id) => products.find((p) => p.id === id))
       .filter((p): p is Product => Boolean(p));
-  }, []);
+    const extras = products.filter((p) => !recOrder.includes(p.id));
+    return [...ordered, ...extras];
+  }, [products]);
+
+  if (isAdminOpen) {
+    return (
+      <AdminPanel
+        products={products}
+        onProductsChange={handleProductsChange}
+        onClose={handleCloseAdmin}
+        isSupabaseSynced={isSupabaseSynced}
+        onRefreshFromSupabase={loadFromSupabase}
+      />
+    );
+  }
 
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -365,7 +449,10 @@ export const App: React.FC = () => {
       />
 
       {/* Footer */}
-      <Footer onOpenPrescription={() => setIsPrescriptionOpen(true)} />
+      <Footer
+        onOpenPrescription={() => setIsPrescriptionOpen(true)}
+        onOpenAdmin={handleOpenAdmin}
+      />
 
       {/* Mobile Sticky Bottom Nav Bar */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2 z-40 flex items-center justify-around shadow-lg">

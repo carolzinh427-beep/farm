@@ -1,12 +1,13 @@
 import React from 'react';
 import { Logo } from './Logo';
-import { ShieldCheck, Award, Clock, Heart } from 'lucide-react';
+import { ShieldCheck, Award, Clock, Heart, Lock } from 'lucide-react';
 
 interface FooterProps {
   onOpenPrescription?: () => void;
+  onOpenAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = () => {
+export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
   return (
     <footer className="bg-[#004D29] text-emerald-100/90 border-t-2 border-[#4CC31E] w-full text-xs">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
@@ -38,7 +39,17 @@ export const Footer: React.FC<FooterProps> = () => {
           {/* Copyright compacto */}
           <div className="pt-1.5 border-t border-[#0f4d2f] text-[9px] text-emerald-300/60 flex items-center justify-between">
             <span>© 2026 Green Farmes</span>
-            <span>Saúde sempre com você</span>
+            {onOpenAdmin ? (
+              <button
+                onClick={onOpenAdmin}
+                className="inline-flex items-center gap-1 text-emerald-200/80 hover:text-white font-bold cursor-pointer"
+              >
+                <Lock className="w-2.5 h-2.5" />
+                <span>Admin</span>
+              </button>
+            ) : (
+              <span>Saúde sempre com você</span>
+            )}
           </div>
         </div>
 
@@ -158,7 +169,18 @@ export const Footer: React.FC<FooterProps> = () => {
             </p>
             <div className="flex items-center justify-between pt-2 border-t border-[#0f4d2f] text-[10px] text-emerald-300/80">
               <span>© 2026 Green Farmes. Todos os direitos reservados.</span>
-              <span className="font-semibold text-emerald-300">Saúde sempre com você</span>
+              <div className="flex items-center gap-4">
+                <span className="font-semibold text-emerald-300">Saúde sempre com você</span>
+                {onOpenAdmin && (
+                  <button
+                    onClick={onOpenAdmin}
+                    className="inline-flex items-center gap-1 text-emerald-200/75 hover:text-white font-bold cursor-pointer"
+                  >
+                    <Lock className="w-3 h-3" />
+                    <span>Painel Admin</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

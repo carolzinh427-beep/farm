@@ -3,6 +3,7 @@ export interface Product {
   name: string;
   category: 'medicamentos' | 'dermocosmeticos' | 'cuidados' | 'mamae-bebe' | 'vitaminas' | 'ofertas';
   brand: string;
+  description?: string;
   price: number;
   originalPrice?: number;
   discountPercentage?: number;
