@@ -74,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
                 <Clock className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-white leading-tight">Entrega em até 1 Hora</div>
+                <div className="text-xs font-bold text-white leading-tight">Entrega Rápida</div>
                 <div className="text-[11px] text-emerald-200/70">Grande Vitória e interior do ES</div>
               </div>
             </div>

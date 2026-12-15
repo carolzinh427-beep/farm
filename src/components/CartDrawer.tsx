@@ -98,7 +98,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <div className="font-black text-slate-800 text-base">Sua cesta está vazia</div>
               <p className="text-slate-500 text-xs max-w-xs mx-auto">
-                Adicione produtos em promoção para aproveitar entrega em até 1 hora no Espírito Santo.
+                Adicione produtos em promoção para aproveitar nossa entrega rápida no Espírito Santo.
               </p>
               <button
                 onClick={onClose}

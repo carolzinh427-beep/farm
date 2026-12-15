@@ -165,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <ChevronDown className="w-3 h-3 text-emerald-300" />
           </button>
           <span className="text-[10px] text-emerald-300 font-bold bg-white/10 px-2 py-0.5 rounded">
-            Entrega em 1h
+            Entrega Rápida
           </span>
         </div>
       </div>
@@ -180,7 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1.5 font-semibold text-white">
                 <Truck className="w-3.5 h-3.5 text-emerald-300" />
-                Entrega em até 1h na Grande Vitória • ES
+                Entrega Rápida na Grande Vitória • ES
               </span>
               <span className="text-emerald-600/60">|</span>
               <span className="flex items-center gap-1 text-emerald-100/90">

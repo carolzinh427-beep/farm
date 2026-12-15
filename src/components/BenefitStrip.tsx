@@ -18,7 +18,7 @@ export const BenefitStrip: React.FC<BenefitStripProps> = ({
       icon: Clock,
       text: (
         <>
-          Receba em até 1 hora com a <span className="text-amber-500 font-bold">entrega rápida!</span>
+          Receba no conforto de casa com a <span className="text-amber-500 font-bold">entrega rápida!</span>
         </>
       ),
       action: onOpenLocation
