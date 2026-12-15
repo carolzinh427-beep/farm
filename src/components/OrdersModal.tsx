@@ -28,7 +28,7 @@ export const OrdersModal: React.FC<OrdersModalProps> = ({ isOpen, onClose }) => 
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center flex-shrink-0">
             <Package className="w-5 h-5" />
           </div>
           <div>
@@ -50,11 +50,11 @@ export const OrdersModal: React.FC<OrdersModalProps> = ({ isOpen, onClose }) => 
               placeholder="Digite seu CPF ou Código do Pedido..."
               value={cpfOrCode}
               onChange={(e) => { setCpfOrCode(e.target.value); setSearched(false); }}
-              className="w-full pl-9 pr-24 py-2.5 text-xs border border-slate-300 rounded-lg focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none"
+              className="w-full pl-9 pr-24 py-2.5 text-xs border border-slate-300 rounded-lg focus:border-[#006837] focus:ring-1 focus:ring-[#006837] outline-none"
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 py-1.5 rounded-md"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-[#006837] hover:bg-[#004D29] text-white font-bold text-xs px-3 py-1.5 rounded-md"
             >
               Rastrear
             </button>

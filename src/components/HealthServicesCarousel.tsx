@@ -169,7 +169,7 @@ export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({ 
             {/* Bottom Content Area */}
             <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between">
               <div>
-                <h3 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-red-600 transition-colors">
+                <h3 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-[#006837] transition-colors">
                   {item.title}
                 </h3>
                 <p className="text-[10px] sm:text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed">

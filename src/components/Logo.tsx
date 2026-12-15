@@ -8,20 +8,20 @@ export const Logo: React.FC<{
 }> = ({ className = '', size = 'md', variant = 'white', showTagline = true }) => {
   const iconSizes = {
     sm: 'w-7 h-7',
-    md: 'w-8 h-8 sm:w-9 sm:h-9',
-    lg: 'w-11 h-11'
+    md: 'w-9 h-9 sm:w-10 sm:h-10',
+    lg: 'w-12 h-12'
   };
 
   const textSizes = {
-    sm: 'text-base sm:text-lg',
+    sm: 'text-sm sm:text-base',
     md: 'text-lg sm:text-2xl',
     lg: 'text-2xl sm:text-3xl'
   };
 
   const taglineSizes = {
-    sm: 'text-[8px]',
-    md: 'text-[9px] sm:text-[10px]',
-    lg: 'text-[11px]'
+    sm: 'text-[7px]',
+    md: 'text-[8px] sm:text-[9.5px]',
+    lg: 'text-[10.5px]'
   };
 
   const wrapInDarkBg = variant === 'default';
@@ -29,40 +29,40 @@ export const Logo: React.FC<{
   return (
     <div
       className={`inline-flex items-center gap-2.5 select-none ${
-        wrapInDarkBg ? 'bg-[#064E3B] px-3 py-1.5 rounded-xl' : ''
+        wrapInDarkBg ? 'bg-[#006837] px-3 py-1.5 rounded-xl' : ''
       } ${className}`}
     >
-      {/* Coração com topo achatado: metade esquerda verde folha, metade direita branca */}
+      {/* Coração geométrico Green Farmes: metade esquerda branca, metade direita verde folha */}
       <div className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center`}>
         <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-xs" aria-hidden="true">
           <defs>
-            <linearGradient id="gfLeafGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#4ADE80" />
-              <stop offset="50%" stopColor="#2E9E47" />
-              <stop offset="100%" stopColor="#1E7E34" />
+            <linearGradient id="gfLeafRight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#65D62B" />
+              <stop offset="55%" stopColor="#4CC31E" />
+              <stop offset="100%" stopColor="#3AA315" />
             </linearGradient>
           </defs>
-          {/* Metade Esquerda - Verde Folha */}
+          {/* Metade Esquerda - Branca */}
           <path
-            d="M 50 30 C 46 21, 37 20, 26 20 C 14 20, 10 28, 10 38 C 10 58, 30 74, 50 88 Z"
-            fill="url(#gfLeafGreen)"
-          />
-          {/* Metade Direita - Branca */}
-          <path
-            d="M 50 30 C 54 21, 63 20, 74 20 C 86 20, 90 28, 90 38 C 90 58, 70 74, 50 88 Z"
+            d="M 50 32 L 36 18 C 31 13, 23 13, 18 18 L 11 25 C 5 31, 5 41, 11 47 L 50 86 Z"
             fill="#FFFFFF"
+          />
+          {/* Metade Direita - Verde Folha */}
+          <path
+            d="M 50 32 L 64 18 C 69 13, 77 13, 82 18 L 89 25 C 95 31, 95 41, 89 47 L 50 86 Z"
+            fill="url(#gfLeafRight)"
           />
         </svg>
       </div>
 
-      {/* Nome em fonte normal negrito branca + slogan */}
+      {/* Tipografia: GREEN FARMES + SAÚDE SEMPRE COM VOCÊ em branco negrito */}
       <div className="flex flex-col leading-none">
-        <span className={`font-sans font-bold text-white tracking-normal whitespace-nowrap ${textSizes[size]}`}>
-          Green Farmes
+        <span className={`font-sans font-extrabold uppercase text-white tracking-tight whitespace-nowrap ${textSizes[size]}`}>
+          GREEN FARMES
         </span>
         {showTagline && (
-          <span className={`font-sans font-normal text-emerald-100/90 mt-0.5 whitespace-nowrap ${taglineSizes[size]}`}>
-            Saúde sempre com você
+          <span className={`font-sans font-bold uppercase text-white/95 tracking-wider mt-0.5 whitespace-nowrap ${taglineSizes[size]}`}>
+            SAÚDE SEMPRE COM VOCÊ
           </span>
         )}
       </div>

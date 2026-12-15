@@ -292,7 +292,7 @@ export const App: React.FC = () => {
                   setSearchQuery('');
                   setSelectedCategory('todos');
                 }}
-                className="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1 rounded"
+                className="text-xs font-bold text-[#006837] hover:text-[#004D29] bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded"
               >
                 Ver todos os departamentos
               </button>
@@ -375,7 +375,7 @@ export const App: React.FC = () => {
             setSearchQuery('');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex flex-col items-center text-red-600 font-bold text-[10px]"
+          className="flex flex-col items-center text-[#006837] font-bold text-[10px]"
         >
           <Home className="w-5 h-5" />
           <span>Início</span>
@@ -383,7 +383,7 @@ export const App: React.FC = () => {
 
         <button
           onClick={() => setSelectedCategory('ofertas')}
-          className="flex flex-col items-center text-slate-600 hover:text-red-600 font-bold text-[10px]"
+          className="flex flex-col items-center text-slate-600 hover:text-[#006837] font-bold text-[10px]"
         >
           <Grid className="w-5 h-5" />
           <span>Ofertas</span>
@@ -403,7 +403,7 @@ export const App: React.FC = () => {
         >
           <ShoppingCart className="w-5 h-5" />
           {totalItemsCount > 0 && (
-            <span className="absolute -top-1 -right-2 bg-red-600 text-white rounded-full text-[9px] w-4 h-4 flex items-center justify-center font-bold">
+            <span className="absolute -top-1 -right-2 bg-[#006837] text-white rounded-full text-[9px] w-4 h-4 flex items-center justify-center font-bold">
               {totalItemsCount}
             </span>
           )}

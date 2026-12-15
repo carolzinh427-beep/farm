@@ -33,7 +33,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-[#006837] flex items-center justify-center flex-shrink-0">
             <MapPin className="w-6 h-6" />
           </div>
           <div>

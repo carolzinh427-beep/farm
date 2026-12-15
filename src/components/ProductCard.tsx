@@ -17,7 +17,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, 
         <div className="flex items-center justify-between gap-1 min-h-[20px] mb-1">
           <div className="flex items-center gap-1 overflow-hidden">
             {product.exclusiveBrand ? (
-              <span className="border border-red-700/50 text-red-700 text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-full truncate leading-none">
+              <span className="border border-[#006837]/60 text-[#006837] text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-full truncate leading-none">
                 Marca exclusiva
               </span>
             ) : product.optionsCount ? (
@@ -73,8 +73,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, 
             aria-label={`Adicionar ${product.name} à cesta`}
             className={`absolute bottom-0 right-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md active:scale-90 transition-all z-10 cursor-pointer ${
               isInCart
-                ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                : 'bg-red-600 hover:bg-red-700 text-white'
+                ? 'bg-[#4CC31E] hover:bg-[#3FA614] text-white'
+                : 'bg-[#006837] hover:bg-[#004D29] text-white'
             }`}
           >
             {isInCart ? (
@@ -90,7 +90,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, 
       <div className="p-1.5 sm:p-2.5 pt-1.5 flex-1 flex flex-col justify-between">
         <div>
           {/* Product Name */}
-          <h3 className="text-[11px] sm:text-xs font-semibold text-slate-900 line-clamp-2 leading-snug group-hover:text-red-600 transition-colors">
+          <h3 className="text-[11px] sm:text-xs font-semibold text-slate-900 line-clamp-2 leading-snug group-hover:text-[#006837] transition-colors">
             {product.name}
           </h3>
 

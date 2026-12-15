@@ -10,9 +10,9 @@ interface StoryBubble {
 
 const BUBBLES: StoryBubble[] = [
   {
-    id: 'esquenta',
-    label: 'Em Alta no',
-    highlight: 'esquenta black 🔥',
+    id: 'promocoes',
+    label: 'Em Alta nas',
+    highlight: 'promoções do dia',
     image: '/products/cerave.webp',
     category: 'ofertas'
   },

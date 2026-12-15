@@ -8,7 +8,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = () => {
   return (
-    <footer className="bg-[#042414] text-emerald-100/90 border-t border-[#0d4529] w-full text-xs">
+    <footer className="bg-[#004D29] text-emerald-100/90 border-t-2 border-[#4CC31E] w-full text-xs">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
         {/* ======================================================== */}
         {/* 1. MOBILE FOOTER (ULTRA ENXUTO: LOGO, CONTATO, EMAIL, LOC, CNPJ) */}

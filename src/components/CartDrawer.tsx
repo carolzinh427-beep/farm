@@ -53,7 +53,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Header */}
         <div className="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-emerald-50 text-[#006837] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div>
@@ -102,7 +102,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </p>
               <button
                 onClick={onClose}
-                className="mt-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-6 py-2.5 rounded-full shadow-sm cursor-pointer"
+                className="mt-2 bg-[#006837] hover:bg-[#004D29] text-white font-bold text-xs px-6 py-2.5 rounded-full shadow-sm cursor-pointer"
               >
                 Explorar Ofertas
               </button>
@@ -125,7 +125,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <span className="text-[10px] text-slate-400 block mt-0.5">
                     {item.dosage || item.brand}
                   </span>
-                  <div className="text-xs sm:text-sm font-black text-red-600 mt-1">
+                  <div className="text-xs sm:text-sm font-black text-[#006837] mt-1">
                     R$ {(item.price * item.quantity).toFixed(2).replace('.', ',')}
                   </div>
                 </div>
@@ -135,7 +135,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <button
                     onClick={() => onUpdateQuantity(item.id, -1)}
                     aria-label="Diminuir quantidade"
-                    className="w-6 h-6 flex items-center justify-center text-slate-600 hover:text-red-600 rounded cursor-pointer"
+                    className="w-6 h-6 flex items-center justify-center text-slate-600 hover:text-[#006837] rounded cursor-pointer"
                   >
                     {item.quantity === 1 ? <Trash2 className="w-3.5 h-3.5" /> : <Minus className="w-3.5 h-3.5" />}
                   </button>
@@ -174,7 +174,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <div className="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
                 <span>Total</span>
-                <span className="text-red-600 text-lg">
+                <span className="text-[#006837] text-lg">
                   R$ {total.toFixed(2).replace('.', ',')}
                 </span>
               </div>

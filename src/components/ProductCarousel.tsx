@@ -83,7 +83,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
           {onViewAll && (
             <button
               onClick={onViewAll}
-              className="text-xs font-bold text-red-600 hover:text-red-700 mr-2 hidden md:block cursor-pointer"
+              className="text-xs font-bold text-[#006837] hover:text-[#004D29] mr-2 hidden md:block cursor-pointer"
             >
               Ver todos
             </button>

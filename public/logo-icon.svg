@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <defs>
-    <linearGradient id="gfLeafGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#4ADE80" />
-      <stop offset="50%" stop-color="#2E9E47" />
-      <stop offset="100%" stop-color="#1E7E34" />
+    <linearGradient id="gfLeafRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#65D62B" />
+      <stop offset="55%" stop-color="#4CC31E" />
+      <stop offset="100%" stop-color="#3AA315" />
     </linearGradient>
   </defs>
-  <!-- Fundo verde escuro -->
-  <rect width="100" height="100" rx="22" fill="#064E3B" />
-  <!-- Coração com topo achatado: metade esquerda verde folha -->
-  <path d="M 50 30 C 46 21, 37 20, 26 20 C 14 20, 10 28, 10 38 C 10 58, 30 74, 50 88 Z" fill="url(#gfLeafGreen)" />
-  <!-- Metade direita branca -->
-  <path d="M 50 30 C 54 21, 63 20, 74 20 C 86 20, 90 28, 90 38 C 90 58, 70 74, 50 88 Z" fill="#FFFFFF" />
+  <!-- Fundo verde escuro Green Farmes -->
+  <rect width="100" height="100" rx="22" fill="#006837" />
+  <!-- Metade Esquerda - Branca -->
+  <path d="M 50 32 L 36 18 C 31 13, 23 13, 18 18 L 11 25 C 5 31, 5 41, 11 47 L 50 86 Z" fill="#FFFFFF" />
+  <!-- Metade Direita - Verde Folha -->
+  <path d="M 50 32 L 64 18 C 69 13, 77 13, 82 18 L 89 25 C 95 31, 95 41, 89 47 L 50 86 Z" fill="url(#gfLeafRight)" />
 </svg>

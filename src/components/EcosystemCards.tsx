@@ -117,7 +117,7 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
             {/* Bottom Content Area */}
             <div className="p-4 lg:p-5 flex-1 flex flex-col justify-between items-center text-center w-full">
               <div className="flex flex-col items-center text-center">
-                <h3 className="text-sm lg:text-base font-black text-slate-900 group-hover:text-red-600 transition-colors text-center">
+                <h3 className="text-sm lg:text-base font-black text-slate-900 group-hover:text-[#006837] transition-colors text-center">
                   {item.title}
                 </h3>
                 <p className="text-[11px] lg:text-xs text-slate-500 mt-1.5 line-clamp-3 leading-relaxed text-center">

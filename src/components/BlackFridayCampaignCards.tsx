@@ -55,12 +55,17 @@ interface BlackFridayCampaignCardsProps {
 export const BlackFridayCampaignCards: React.FC<BlackFridayCampaignCardsProps> = ({ onSelectCategory }) => {
   return (
     <section className="w-full py-2 sm:py-4">
+      <div className="flex items-center justify-between mb-2.5 sm:mb-3 px-1">
+        <h2 className="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight">
+          Promoções do Dia
+        </h2>
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {CAMPAIGNS.map((c) => (
           <div
             key={c.id}
             onClick={() => onSelectCategory(c.category)}
-            className="relative bg-gradient-to-br from-[#E5222A] via-[#D11820] to-[#B31018] text-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-between overflow-hidden cursor-pointer shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group border border-red-700/50 aspect-square"
+            className="relative bg-gradient-to-br from-[#006837] via-[#00522B] to-[#003B1F] text-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 flex flex-col justify-between overflow-hidden cursor-pointer shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group border border-[#4CC31E]/40 aspect-square"
           >
             {/* Top Dark Pill / Label */}
             <div className="relative z-10">
@@ -103,10 +108,10 @@ export const BlackFridayCampaignCards: React.FC<BlackFridayCampaignCardsProps> =
               {/* Black Starburst Stamp + Discount Numbers on right */}
               <div className="flex flex-col items-end text-right pl-2">
                 {/* Black Starburst Badge */}
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-black text-white rounded-full flex flex-col items-center justify-center p-1 font-black text-[7px] sm:text-[8px] uppercase tracking-tighter leading-tight shadow-lg border-2 border-white/20 -rotate-12 mb-1">
-                  <span>ES</span>
-                  <span className="text-red-400">QUEN</span>
-                  <span>TA</span>
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-black text-white rounded-full flex flex-col items-center justify-center p-1 font-black text-[7px] sm:text-[8px] uppercase tracking-tighter leading-tight shadow-lg border-2 border-[#4CC31E]/50 -rotate-12 mb-1">
+                  <span>OFERTA</span>
+                  <span className="text-[#4CC31E]">DO</span>
+                  <span>DIA</span>
                 </div>
 
                 {/* Discount text */}
@@ -138,16 +143,16 @@ export const BlackFridayCampaignCards: React.FC<BlackFridayCampaignCardsProps> =
               </div>
             </div>
 
-            {/* Bottom Bar: Promotion disclaimer & BLACK GREEN FARMES Logo */}
-            <div className="relative z-10 flex items-end justify-between pt-1 border-t border-red-500/30">
-              <span className="text-[7px] sm:text-[8px] text-white/75 leading-tight max-w-[55%]">
+            {/* Bottom Bar: Promotion disclaimer & PROMOÇÕES DO DIA GREEN FARMES */}
+            <div className="relative z-10 flex items-end justify-between pt-1 border-t border-[#4CC31E]/30">
+              <span className="text-[7px] sm:text-[8px] text-white/80 leading-tight max-w-[55%]">
                 Promoção válida enquanto durarem os estoques.
               </span>
 
-              {/* BLACK GREEN FARMES */}
+              {/* PROMOÇÕES DO DIA GREEN FARMES */}
               <div className="text-right leading-none">
-                <span className="block text-[8px] sm:text-[9px] font-black tracking-wider text-black">
-                  BLACK
+                <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-wider text-[#4CC31E]">
+                  PROMOÇÕES DO DIA
                 </span>
                 <span className="block text-[11px] sm:text-sm font-black tracking-tight text-white drop-shadow-sm">
                   GREEN FARMES

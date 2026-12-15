@@ -80,7 +80,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                       placeholder="Seu nome"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none"
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-[#006837] focus:ring-1 focus:ring-[#006837] outline-none"
                     />
                   </div>
                 </div>
@@ -96,7 +96,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     placeholder="exemplo@email.com ou 000.000.000-00"
                     value={cpfOrEmail}
                     onChange={(e) => setCpfOrEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none"
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-[#006837] focus:ring-1 focus:ring-[#006837] outline-none"
                   />
                 </div>
               </div>
@@ -111,14 +111,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     placeholder="Sua senha secreta"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none"
+                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:border-[#006837] focus:ring-1 focus:ring-[#006837] outline-none"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full mt-2 bg-red-600 hover:bg-red-700 active:scale-98 text-white font-extrabold py-2.5 rounded-lg shadow-sm text-xs transition-colors"
+                className="w-full mt-2 bg-[#006837] hover:bg-[#004D29] active:scale-98 text-white font-extrabold py-2.5 rounded-lg shadow-sm text-xs transition-colors"
               >
                 {isRegister ? 'Cadastrar e Continuar' : 'Entrar na Conta'}
               </button>
@@ -128,7 +128,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => setIsRegister(!isRegister)}
-                className="text-xs text-red-600 hover:text-red-700 font-bold hover:underline"
+                className="text-xs text-[#006837] hover:text-[#004D29] font-bold hover:underline"
               >
                 {isRegister ? 'Já tenho conta? Entrar agora' : 'Não tem cadastro? Crie sua conta grátis'}
               </button>

@@ -13,15 +13,15 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
     {
       id: 1,
       isBlackFriday: true,
-      badge: 'Black Friday',
-      badgeClass: 'bg-red-600 text-white',
+      badge: 'Promoções do Dia',
+      badgeClass: 'bg-[#006837] text-white',
       highlight: '60% OFF',
-      title: 'BLACK FRIDAY: 60% OFF',
-      subtitle: 'A maior queima de estoque em medicamentos e dermocosméticos do ES.',
+      title: 'PROMOÇÕES DO DIA: 60% OFF',
+      subtitle: 'Ofertas imperdíveis em medicamentos e dermocosméticos com entrega rápida.',
       actionText: 'Ver Ofertas',
       actionCategory: 'ofertas',
       image: '/hero/slide1_blackfriday.jpg',
-      statText: 'Black Friday 60% OFF',
+      statText: 'Ofertas até 60% OFF',
       statSub: 'Vitória • Vila Velha • Serra'
     },
     {
@@ -42,7 +42,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
       id: 3,
       isBlackFriday: false,
       badge: 'Farmácia Popular',
-      badgeClass: 'bg-red-600 text-white',
+      badgeClass: 'bg-[#006837] text-white',
       highlight: '100% Gratuito',
       title: 'Medicamentos pelo SUS Grátis',
       subtitle: 'Tratamentos para pressão alta, diabetes e asma sem custos na Green Farmes.',
@@ -112,7 +112,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
       id: 8,
       isBlackFriday: false,
       badge: 'Espaço Mais Saúde',
-      badgeClass: 'bg-red-700 text-white',
+      badgeClass: 'bg-[#006837] text-white',
       highlight: 'Atendimento Farmacêutico',
       title: 'Testes Rápidos, Vacinas e Cuidados',
       subtitle: 'Aferição de pressão arterial, glicemia, bioimpedância e curativos.',
@@ -162,9 +162,9 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
           }`}
         />
 
-        {/* Ambient Glow for Black Friday */}
+        {/* Ambient Glow for Promoções do Dia (Verde Claro & Verde Escuro sobre Preto) */}
         {slide.isBlackFriday && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(220,38,38,0.25)_0%,transparent_60%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(76,195,30,0.22)_0%,transparent_60%)] pointer-events-none" />
         )}
 
         {/* Slide Content Area (Left aligned, roomy, consistent height) */}
@@ -181,9 +181,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
           <h1 className="text-lg sm:text-2xl lg:text-3xl font-black tracking-tight leading-snug drop-shadow-xs">
             {slide.isBlackFriday ? (
               <>
-                <span className="text-white">BLACK FRIDAY: </span>
-                <span className="text-red-500">60% </span>
-                <span className="text-emerald-400">OFF</span>
+                <span className="text-white">PROMOÇÕES DO DIA: </span>
+                <span className="text-[#4CC31E]">60% OFF</span>
               </>
             ) : (
               slide.title
@@ -205,8 +204,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
               }}
               className={`font-black text-[11px] sm:text-xs px-3.5 py-1.5 sm:py-2 rounded-lg shadow-md transition-all flex items-center gap-1.5 cursor-pointer ${
                 slide.isBlackFriday
-                  ? 'bg-red-600 hover:bg-red-700 text-white active:scale-95'
-                  : 'bg-white hover:bg-slate-100 text-red-700 active:scale-95'
+                  ? 'bg-[#006837] hover:bg-[#004D29] text-white active:scale-95 border border-[#4CC31E]/40'
+                  : 'bg-white hover:bg-slate-100 text-[#006837] active:scale-95'
               }`}
             >
               <span>{slide.actionText}</span>
@@ -252,7 +251,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
               key={idx}
               onClick={() => setCurrentSlide(idx)}
               className={`h-1 rounded-full transition-all cursor-pointer ${
-                currentSlide === idx ? 'w-5 bg-red-600' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                currentSlide === idx ? 'w-5 bg-[#4CC31E]' : 'w-1.5 bg-white/40 hover:bg-white/70'
               }`}
               aria-label={`Ir para slide ${idx + 1}`}
             />
