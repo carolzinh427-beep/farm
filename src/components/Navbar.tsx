@@ -199,11 +199,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
               <span className="text-emerald-600/60">|</span>
               <a 
-                href="tel:2733229000" 
+                href="tel:+5527995019111" 
                 className="hover:text-white flex items-center gap-1 text-white font-semibold transition-colors"
               >
                 <PhoneCall className="w-3 h-3 text-emerald-300" />
-                <span>Televendas: (27) 3322-9000</span>
+                <span>Televendas: (27) 99501-9111</span>
               </a>
             </div>
           </div>

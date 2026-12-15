@@ -102,7 +102,7 @@ export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({ 
       onScheduleService(service.title);
     } else {
       const msg = encodeURIComponent(`Olá! Gostaria de agendar o serviço de ${service.title} na Green Farmes.`);
-      window.open(`https://wa.me/5527999990000?text=${msg}`, '_blank');
+      window.open(`https://wa.me/5527995019111?text=${msg}`, '_blank');
     }
   };
 

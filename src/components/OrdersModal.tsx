@@ -79,7 +79,7 @@ export const OrdersModal: React.FC<OrdersModalProps> = ({ isOpen, onClose }) => 
 
         <div className="mt-4 text-center">
           <a
-            href="https://api.whatsapp.com/send?phone=5527998765432&text=Ola,%20gostaria%20de%20rastrear%20meu%20pedido%20na%20Green%20Farmes"
+            href="https://api.whatsapp.com/send?phone=5527995019111&text=Ola,%20gostaria%20de%20rastrear%20meu%20pedido%20na%20Green%20Farmes"
             target="_blank"
             rel="noreferrer"
             className="text-xs text-slate-500 hover:text-emerald-700 font-medium hover:underline inline-flex items-center gap-1"

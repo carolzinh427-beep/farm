@@ -37,9 +37,9 @@ export const Logo: React.FC<{
         <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-xs" aria-hidden="true">
           <defs>
             <linearGradient id="gfLeafRight" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#65D62B" />
-              <stop offset="55%" stopColor="#4CC31E" />
-              <stop offset="100%" stopColor="#3AA315" />
+              <stop offset="0%" stopColor="#9BFF5C" />
+              <stop offset="50%" stopColor="#6BFF2E" />
+              <stop offset="100%" stopColor="#4CE01B" />
             </linearGradient>
           </defs>
           {/* Metade Esquerda - Branca */}

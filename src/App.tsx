@@ -295,7 +295,7 @@ export const App: React.FC = () => {
               <HealthServicesCarousel
                 onScheduleService={(service) => {
                   const msg = encodeURIComponent(`Olá! Gostaria de agendar o atendimento de ${service} na Green Farmes.`);
-                  window.open(`https://wa.me/5527999990000?text=${msg}`, '_blank');
+                  window.open(`https://wa.me/5527995019111?text=${msg}`, '_blank');
                 }}
               />
             </div>

@@ -23,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
           {/* Apenas as 4 informações essenciais solicitadas */}
           <div className="space-y-1 leading-snug">
             <div>
-              <span className="font-bold text-white">Contato:</span> (27) 3322-9000 • <span className="font-bold text-white">WhatsApp:</span> (27) 99876-5432
+              <span className="font-bold text-white">Contato / WhatsApp:</span> (27) 99501-9111
             </div>
             <div>
               <span className="font-bold text-white">E-mail:</span> atendimento@greenfarmes.com.br
@@ -109,8 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
                 A Green Farmes nasceu com a missão de levar saúde, cuidado e economia a todos os lares. Saúde sempre com você.
               </p>
               <div className="text-[11px] text-emerald-100/90 space-y-0.5 pt-0.5">
-                <div><strong>Televendas ES:</strong> (27) 3322-9000</div>
-                <div><strong>WhatsApp Plantão:</strong> (27) 99876-5432</div>
+                <div><strong>Televendas / WhatsApp:</strong> (27) 99501-9111</div>
                 <div><strong>E-mail:</strong> atendimento@greenfarmes.com.br</div>
               </div>
             </div>

@@ -51,7 +51,7 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
       onOpenPrescription();
     } else {
       const msg = encodeURIComponent(`Olá! Gostaria de saber mais sobre o serviço de ${item.title} da Green Farmes.`);
-      window.open(`https://wa.me/5527999990000?text=${msg}`, '_blank');
+      window.open(`https://wa.me/5527995019111?text=${msg}`, '_blank');
     }
   };
 
