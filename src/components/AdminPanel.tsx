@@ -23,7 +23,9 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { Product } from '../types';
+import { SiteSectionsData } from '../data/siteSections';
 import { Logo } from './Logo';
+import { AdminSiteSectionsTab } from './AdminSiteSectionsTab';
 import {
   supabase,
   isSupabaseConfigured,
@@ -41,6 +43,8 @@ interface ImageOption {
 interface AdminPanelProps {
   products: Product[];
   onProductsChange: (products: Product[]) => void;
+  siteSections: SiteSectionsData;
+  onSiteSectionsChange: (next: SiteSectionsData) => void;
   onClose: () => void;
   isSupabaseSynced: boolean;
   onRefreshFromSupabase: () => Promise<void>;
@@ -78,10 +82,13 @@ const EMPTY_PRODUCT: Product = {
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   products,
   onProductsChange,
+  siteSections,
+  onSiteSectionsChange,
   onClose,
   isSupabaseSynced,
   onRefreshFromSupabase
 }) => {
+  const [activeTab, setActiveTab] = useState<'products' | 'sections'>('products');
   // Auth state (100% Supabase Auth + verificação na tabela admin_users, sem credenciais no código)
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -532,6 +539,35 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </button>
           </div>
         </div>
+        {/* Mobile-First Top Tabs: Produtos | Imagens & Textos */}
+        <div className="bg-[#004D29] border-t border-white/10">
+          <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('products')}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                activeTab === 'products'
+                  ? 'bg-white text-[#006837] shadow-sm'
+                  : 'bg-white/10 text-emerald-100 hover:bg-white/15'
+              }`}
+            >
+              <Package className="w-4 h-4" />
+              <span>Produtos ({products.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('sections')}
+              className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                activeTab === 'sections'
+                  ? 'bg-white text-[#006837] shadow-sm'
+                  : 'bg-white/10 text-emerald-100 hover:bg-white/15'
+              }`}
+            >
+              <ImageIcon className="w-4 h-4" />
+              <span>Imagens & Textos</span>
+            </button>
+          </div>
+        </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-3 sm:px-4 py-4 space-y-4">
@@ -547,6 +583,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             </div>
           </div>
         )}
+
+        {activeTab === 'sections' ? (
+          <AdminSiteSectionsTab
+            siteSections={siteSections}
+            onSiteSectionsChange={onSiteSectionsChange}
+            onNotify={showToast}
+          />
+        ) : (
+          <>
 
         {/* Quick Stats & Add Button */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -713,16 +758,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             ))
           )}
         </div>
+          </>
+        )}
       </main>
 
-      {/* Floating Add Button on Mobile */}
-      <button
-        onClick={openCreateModal}
-        className="sm:hidden fixed bottom-5 right-5 z-30 bg-[#006837] hover:bg-[#004D29] text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center border-2 border-[#4CC31E] active:scale-90 transition-all cursor-pointer"
-        aria-label="Adicionar novo produto"
-      >
-        <Plus className="w-7 h-7 stroke-[2.5]" />
-      </button>
+      {/* Floating Add Button on Mobile (apenas na aba Produtos) */}
+      {activeTab === 'products' && (
+        <button
+          onClick={openCreateModal}
+          className="sm:hidden fixed bottom-5 right-5 z-30 bg-[#006837] hover:bg-[#004D29] text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center border-2 border-[#4CC31E] active:scale-90 transition-all cursor-pointer"
+          aria-label="Adicionar novo produto"
+        >
+          <Plus className="w-7 h-7 stroke-[2.5]" />
+        </button>
+      )}
 
       {/* DELETE CONFIRMATION MODAL */}
       {confirmDeleteId && (

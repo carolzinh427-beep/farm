@@ -1,67 +1,21 @@
 import React from 'react';
-
-interface StoryBubble {
-  id: string;
-  label: string;
-  highlight?: string;
-  image: string;
-  category: string;
-}
-
-const BUBBLES: StoryBubble[] = [
-  {
-    id: 'promocoes',
-    label: 'Em Alta nas',
-    highlight: 'promoções do dia',
-    image: '/products/cerave.webp',
-    category: 'ofertas'
-  },
-  {
-    id: 'novidades',
-    label: 'Novidades do',
-    highlight: 'momento ✨',
-    image: '/products/redoxon.webp',
-    category: 'vitaminas'
-  },
-  {
-    id: 'beleza',
-    label: 'Beleza em',
-    highlight: 'Destaque',
-    image: '/products/anthelios.webp',
-    category: 'dermocosmeticos'
-  },
-  {
-    id: 'higiene',
-    label: 'Higiene Pessoal',
-    highlight: 'em oferta',
-    image: '/products/listerine.webp',
-    category: 'cuidados'
-  },
-  {
-    id: 'medicamentos',
-    label: 'Medicamentos',
-    highlight: 'e Genéricos',
-    image: '/products/dorflex.webp',
-    category: 'medicamentos'
-  },
-  {
-    id: 'bebe',
-    label: 'Mamãe e',
-    highlight: 'Bebê',
-    image: '/products/pampers.webp',
-    category: 'mamae-bebe'
-  }
-];
+import { DEFAULT_SITE_SECTIONS, StoryBubbleItem } from '../data/siteSections';
 
 interface StoryCategoryBubblesProps {
   onSelectCategory: (category: string) => void;
+  customItems?: StoryBubbleItem[];
 }
 
-export const StoryCategoryBubbles: React.FC<StoryCategoryBubblesProps> = ({ onSelectCategory }) => {
+export const StoryCategoryBubbles: React.FC<StoryCategoryBubblesProps> = ({
+  onSelectCategory,
+  customItems
+}) => {
+  const bubbles =
+    customItems && customItems.length > 0 ? customItems : DEFAULT_SITE_SECTIONS.story_bubbles;
   return (
     <div className="w-full pt-3 pb-2 px-2 overflow-x-auto scrollbar-none touch-pan-y" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
       <div className="flex items-start justify-between sm:justify-center gap-3.5 sm:gap-6 min-w-max px-2">
-        {BUBBLES.map((bubble) => (
+        {bubbles.map((bubble) => (
           <button
             key={bubble.id}
             onClick={() => onSelectCategory(bubble.category)}

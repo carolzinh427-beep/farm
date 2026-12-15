@@ -1,57 +1,17 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-
-interface CareCategory {
-  id: string;
-  title: string;
-  image: string;
-  category: string;
-}
-
-const CARE_CATEGORIES: CareCategory[] = [
-  {
-    id: 'asiaticos',
-    title: 'Produtos Asiáticos',
-    image: '/categories/asiaticos.jpg',
-    category: 'dermocosmeticos'
-  },
-  {
-    id: 'pele',
-    title: 'Cuidados com a Pele',
-    image: '/categories/pele.jpg',
-    category: 'dermocosmeticos'
-  },
-  {
-    id: 'inverno',
-    title: 'Cuidados no Inverno',
-    image: '/categories/inverno.jpg',
-    category: 'cuidados'
-  },
-  {
-    id: 'perfumes',
-    title: 'Perfumes & Fragrâncias',
-    image: '/categories/perfumes.jpg',
-    category: 'cuidados'
-  },
-  {
-    id: 'solar',
-    title: 'Proteção Solar',
-    image: '/categories/solar.jpg',
-    category: 'dermocosmeticos'
-  },
-  {
-    id: 'bebe',
-    title: 'Mamãe e Bebê',
-    image: '/categories/bebe.jpg',
-    category: 'mamae-bebe'
-  }
-];
+import { CareCategoryItem, DEFAULT_SITE_SECTIONS } from '../data/siteSections';
 
 interface CareBannerCarouselProps {
   onSelectCategory: (category: string) => void;
+  customItems?: CareCategoryItem[];
 }
 
-export const CareBannerCarousel: React.FC<CareBannerCarouselProps> = ({ onSelectCategory }) => {
+export const CareBannerCarousel: React.FC<CareBannerCarouselProps> = ({
+  onSelectCategory,
+  customItems
+}) => {
+  const items = customItems && customItems.length > 0 ? customItems : DEFAULT_SITE_SECTIONS.care_banners;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -141,7 +101,7 @@ export const CareBannerCarousel: React.FC<CareBannerCarouselProps> = ({ onSelect
         className="flex gap-2.5 sm:gap-4 overflow-x-auto scroll-smooth scrollbar-none snap-x snap-mandatory pb-2 w-full touch-pan-y"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {CARE_CATEGORIES.map((item) => (
+        {items.map((item) => (
           <div
             key={item.id}
             onClick={() => onSelectCategory(item.category)}

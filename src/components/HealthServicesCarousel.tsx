@@ -1,57 +1,18 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-
-interface HealthService {
-  id: string;
-  title: string;
-  description: string;
-  buttonText: string;
-  image: string;
-}
-
-const HEALTH_SERVICES: HealthService[] = [
-  {
-    id: 'covid',
-    title: 'Testes de COVID-19',
-    description: 'Realize seu teste com segurança e rapidez em nossas farmácias.',
-    buttonText: 'Agende seu teste',
-    image: '/services/covid.jpg'
-  },
-  {
-    id: 'exames',
-    title: 'Exames clínicos',
-    description: 'Exame de dengue, gravidez, glicemia, colesterol, tireóide e mais.',
-    buttonText: 'Conferir exames',
-    image: '/services/exames.jpg'
-  },
-  {
-    id: 'servicos',
-    title: 'Serviços farma',
-    description: 'Bioimpedância, pressão arterial, curativos, aplicação de injetáveis.',
-    buttonText: 'Conferir serviços',
-    image: '/services/servicos.jpg'
-  },
-  {
-    id: 'telessaude',
-    title: 'Telessaúde',
-    description: 'Consultas virtuais, diagnósticos à distância e acompanhamento médico.',
-    buttonText: 'Agendar consulta',
-    image: '/services/telessaude.jpg'
-  },
-  {
-    id: 'vacinas',
-    title: 'Vacinas',
-    description: 'Vacinas da gripe, pneumonia, HPV, meningite, entre outras.',
-    buttonText: 'Conferir vacinas',
-    image: '/services/vacinas.jpg'
-  }
-];
+import { DEFAULT_SITE_SECTIONS, HealthServiceItem } from '../data/siteSections';
 
 interface HealthServicesCarouselProps {
   onScheduleService?: (serviceName: string) => void;
+  customItems?: HealthServiceItem[];
 }
 
-export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({ onScheduleService }) => {
+export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({
+  onScheduleService,
+  customItems
+}) => {
+  const services =
+    customItems && customItems.length > 0 ? customItems : DEFAULT_SITE_SECTIONS.health_services;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -97,7 +58,7 @@ export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({ 
     });
   }, []);
 
-  const handleAction = (service: HealthService) => {
+  const handleAction = (service: HealthServiceItem) => {
     if (onScheduleService) {
       onScheduleService(service.title);
     } else {
@@ -150,7 +111,7 @@ export const HealthServicesCarousel: React.FC<HealthServicesCarouselProps> = ({ 
         className="flex gap-2.5 sm:gap-4 overflow-x-auto scroll-smooth scrollbar-none snap-x snap-mandatory pb-2 w-full touch-pan-y"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        {HEALTH_SERVICES.map((item) => (
+        {services.map((item) => (
           <div
             key={item.id}
             className="snap-start shrink-0 w-[calc((100%-16px)/2.2)] sm:w-[calc((100%-36px)/3.2)] md:w-[calc((100%-48px)/4.2)] lg:w-[calc((100%-60px)/5)] bg-white rounded-2xl overflow-hidden border border-slate-200/90 hover:border-slate-300 hover:shadow-lg transition-all duration-200 flex flex-col justify-between group"

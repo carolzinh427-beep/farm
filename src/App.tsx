@@ -1,7 +1,14 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { PRODUCTS, ES_CITIES } from './data/products';
+import { DEFAULT_SITE_SECTIONS, SiteSectionsData } from './data/siteSections';
 import { Product, CartItem } from './types';
-import { supabase, isSupabaseConfigured, fetchProductsFromSupabase, decrementProductsStockInSupabase } from './lib/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  fetchProductsFromSupabase,
+  fetchSiteSectionsFromSupabase,
+  decrementProductsStockInSupabase
+} from './lib/supabase';
 import { AdminPanel } from './components/AdminPanel';
 import { Navbar } from './components/Navbar';
 import { HeroSlider } from './components/HeroSlider';
@@ -19,8 +26,8 @@ import { LocationModal } from './components/LocationModal';
 import { AuthModal } from './components/AuthModal';
 import { OrdersModal } from './components/OrdersModal';
 import { Footer } from './components/Footer';
-import { 
-  ShieldCheck, 
+import {
+  ShieldCheck,
   CheckCircle,
   Home,
   Grid,
@@ -41,6 +48,17 @@ export const App: React.FC = () => {
       // ignore
     }
     return PRODUCTS;
+  });
+  const [siteSections, setSiteSections] = useState<SiteSectionsData>(() => {
+    try {
+      const cached = localStorage.getItem('gf_sections_cache');
+      if (cached) {
+        return { ...DEFAULT_SITE_SECTIONS, ...JSON.parse(cached) };
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_SITE_SECTIONS;
   });
   const [isSupabaseSynced, setIsSupabaseSynced] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState<boolean>(() => {
@@ -80,12 +98,23 @@ export const App: React.FC = () => {
   }, []);
 
   const loadFromSupabase = useCallback(async () => {
-    const remote = await fetchProductsFromSupabase();
+    const [remote, remoteSections] = await Promise.all([
+      fetchProductsFromSupabase(),
+      fetchSiteSectionsFromSupabase()
+    ]);
     if (remote && remote.length > 0) {
       setProducts(remote);
       setIsSupabaseSynced(true);
       try {
         localStorage.setItem('gf_products_cache', JSON.stringify(remote));
+      } catch {
+        // ignore
+      }
+    }
+    if (remoteSections) {
+      setSiteSections(remoteSections);
+      try {
+        localStorage.setItem('gf_sections_cache', JSON.stringify(remoteSections));
       } catch {
         // ignore
       }
@@ -127,6 +156,15 @@ export const App: React.FC = () => {
     setProducts(nextProducts);
     try {
       localStorage.setItem('gf_products_cache', JSON.stringify(nextProducts));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSiteSectionsChange = (next: SiteSectionsData) => {
+    setSiteSections(next);
+    try {
+      localStorage.setItem('gf_sections_cache', JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -287,6 +325,8 @@ export const App: React.FC = () => {
       <AdminPanel
         products={products}
         onProductsChange={handleProductsChange}
+        siteSections={siteSections}
+        onSiteSectionsChange={handleSiteSectionsChange}
         onClose={handleCloseAdmin}
         isSupabaseSynced={isSupabaseSynced}
         onRefreshFromSupabase={loadFromSupabase}
@@ -337,11 +377,15 @@ export const App: React.FC = () => {
       {selectedCategory === 'todos' && !searchQuery && (
         <>
           <div className="max-w-7xl mx-auto px-2 sm:px-4">
-            <StoryCategoryBubbles onSelectCategory={setSelectedCategory} />
+            <StoryCategoryBubbles
+              onSelectCategory={setSelectedCategory}
+              customItems={siteSections.story_bubbles}
+            />
           </div>
           <HeroSlider
             onOpenPrescription={() => setIsPrescriptionOpen(true)}
             onSelectCategory={setSelectedCategory}
+            customSlides={siteSections.hero_slides}
           />
           <BenefitStrip
             onOpenLocation={() => setIsLocationOpen(true)}
@@ -379,12 +423,16 @@ export const App: React.FC = () => {
 
             {/* EDITORIAL CAROUSEL: Cuidados que você merece */}
             <div className="py-1">
-              <CareBannerCarousel onSelectCategory={setSelectedCategory} />
+              <CareBannerCarousel
+                onSelectCategory={setSelectedCategory}
+                customItems={siteSections.care_banners}
+              />
             </div>
 
             {/* SERVICES CAROUSEL: Espaço Mais Saúde */}
             <div className="py-1">
               <HealthServicesCarousel
+                customItems={siteSections.health_services}
                 onScheduleService={(service) => {
                   const msg = encodeURIComponent(`Olá! Gostaria de agendar o atendimento de ${service} na Green Farmes.`);
                   window.open(`https://wa.me/5527995019111?text=${msg}`, '_blank');
@@ -440,11 +488,12 @@ export const App: React.FC = () => {
               <BlackFridayCampaignCards onSelectCategory={setSelectedCategory} />
             </div>
 
-            {/* ECOSYSTEM CARDS: Manipulação, Blog, VivaBem Especialidades, Dose Certa */}
+            {/* ECOSYSTEM CARDS: Manipulação, Especialidades, Dose Certa */}
             <div className="pt-2">
               <EcosystemCards
                 onOpenPrescription={() => setIsPrescriptionOpen(true)}
                 onSelectCategory={setSelectedCategory}
+                customItems={siteSections.ecosystem_cards}
               />
             </div>
           </>

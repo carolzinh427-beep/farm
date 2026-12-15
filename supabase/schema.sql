@@ -309,3 +309,128 @@ create policy "customers_delete_own"
   for delete
   to authenticated
   using ((select auth.uid()) = user_id);
+
+-- 8. Tabela de Sessões Visuais (Banners, Cuidados, Serviços, Ecossistema, Stories)
+create table if not exists public.site_sections (
+  section_key text primary key,
+  items jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_sections enable row level security;
+
+grant select on public.site_sections to anon, authenticated;
+grant insert, update, delete on public.site_sections to authenticated;
+
+drop trigger if exists trg_site_sections_updated_at on public.site_sections;
+create trigger trg_site_sections_updated_at
+  before update on public.site_sections
+  for each row
+  execute function public.set_updated_at();
+
+drop policy if exists "site_sections_select_public" on public.site_sections;
+create policy "site_sections_select_public"
+  on public.site_sections
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "site_sections_insert_admin" on public.site_sections;
+create policy "site_sections_insert_admin"
+  on public.site_sections
+  for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "site_sections_update_admin" on public.site_sections;
+create policy "site_sections_update_admin"
+  on public.site_sections
+  for update
+  to authenticated
+  using (
+    exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "site_sections_delete_admin" on public.site_sections;
+create policy "site_sections_delete_admin"
+  on public.site_sections
+  for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );
+
+-- 9. Bucket público no Supabase Storage para upload de imagens pelo Admin
+insert into storage.buckets (id, name, public)
+values ('site-media', 'site-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "site_media_public_read" on storage.objects;
+create policy "site_media_public_read"
+  on storage.objects
+  for select
+  to anon, authenticated
+  using (bucket_id = 'site-media');
+
+drop policy if exists "site_media_admin_insert" on storage.objects;
+create policy "site_media_admin_insert"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (
+    bucket_id = 'site-media'
+    and exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "site_media_admin_update" on storage.objects;
+create policy "site_media_admin_update"
+  on storage.objects
+  for update
+  to authenticated
+  using (
+    bucket_id = 'site-media'
+    and exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  )
+  with check (
+    bucket_id = 'site-media'
+    and exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "site_media_admin_delete" on storage.objects;
+create policy "site_media_admin_delete"
+  on storage.objects
+  for delete
+  to authenticated
+  using (
+    bucket_id = 'site-media'
+    and exists (
+      select 1 from public.admin_users
+      where user_id = (select auth.uid())
+    )
+  );

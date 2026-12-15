@@ -1,52 +1,21 @@
 import React from 'react';
 import Carousel, { CarouselItem } from './Carousel';
-
-interface EcosystemItem {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  buttonText: string;
-  actionType: 'prescription' | 'blog' | 'specialties' | 'dose_certa';
-}
-
-const ECOSYSTEM_ITEMS: EcosystemItem[] = [
-  {
-    id: 'manipulacao',
-    title: 'Manipulação',
-    description: 'Farmácia de manipulação fácil e prática, envie a receita, confira o orçamento, compre online e receba onde quiser.',
-    image: '/ecosystem/manipulacao.jpg',
-    buttonText: 'Conhecer',
-    actionType: 'prescription'
-  },
-  {
-    id: 'especialidades',
-    title: 'Green Farmes Especialidades',
-    description: 'Atua com credibilidade e experiência na comercialização e suporte a medicamentos especiais e de alta complexidade.',
-    image: '/ecosystem/especialidades.jpg',
-    buttonText: 'Conhecer',
-    actionType: 'specialties'
-  },
-  {
-    id: 'dose_certa',
-    title: 'Dose Certa',
-    description: 'Compre e receba seus medicamentos organizados em sachês individuais separados por dia e horário.',
-    image: '/ecosystem/dose_certa.jpg',
-    buttonText: 'Conhecer',
-    actionType: 'dose_certa'
-  }
-];
+import { DEFAULT_SITE_SECTIONS, EcosystemCardItem } from '../data/siteSections';
 
 interface EcosystemCardsProps {
   onOpenPrescription: () => void;
   onSelectCategory: (category: string) => void;
+  customItems?: EcosystemCardItem[];
 }
 
 export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
   onOpenPrescription,
-  onSelectCategory
+  customItems
 }) => {
-  const handleClick = (item: EcosystemItem) => {
+  const items =
+    customItems && customItems.length > 0 ? customItems : DEFAULT_SITE_SECTIONS.ecosystem_cards;
+
+  const handleClick = (item: EcosystemCardItem) => {
     if (item.actionType === 'prescription' || item.actionType === 'dose_certa') {
       onOpenPrescription();
     } else {
@@ -55,7 +24,7 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
     }
   };
 
-  const mobileCarouselItems: CarouselItem[] = ECOSYSTEM_ITEMS.map((item) => ({
+  const mobileCarouselItems: CarouselItem[] = items.map((item) => ({
     id: item.id,
     title: item.title,
     description: item.description,
@@ -82,14 +51,14 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
             autoplayDelay={3000}
             pauseOnHover={false}
             theme="dark"
-            onCardClick={(idx) => handleClick(ECOSYSTEM_ITEMS[idx])}
+            onCardClick={(idx) => handleClick(items[idx])}
           />
         </div>
       </div>
 
       {/* DESKTOP VIEW: Clean 3-Column Grid Centralizado */}
       <div className="hidden md:grid md:grid-cols-3 gap-4 w-full">
-        {ECOSYSTEM_ITEMS.map((item) => (
+        {items.map((item) => (
           <div
             key={item.id}
             className="bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-slate-300 hover:shadow-lg transition-all duration-300 flex flex-col justify-between items-center text-center group"

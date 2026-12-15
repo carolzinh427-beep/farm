@@ -1,128 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Truck, FileText } from 'lucide-react';
+import { DEFAULT_SITE_SECTIONS, HeroSlideItem } from '../data/siteSections';
 
 interface HeroSliderProps {
   onOpenPrescription: () => void;
   onSelectCategory: (cat: string) => void;
+  customSlides?: HeroSlideItem[];
 }
 
-export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSelectCategory }) => {
+export const HeroSlider: React.FC<HeroSliderProps> = ({
+  onOpenPrescription,
+  onSelectCategory,
+  customSlides
+}) => {
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const slides = [
-    {
-      id: 1,
-      isBlackFriday: true,
-      badge: 'Promoções do Dia',
-      badgeClass: 'bg-[#006837] text-white',
-      highlight: '60% OFF',
-      title: 'PROMOÇÕES DO DIA: 60% OFF',
-      subtitle: 'Ofertas imperdíveis em medicamentos e dermocosméticos com entrega rápida.',
-      actionText: 'Ver Ofertas',
-      actionCategory: 'ofertas',
-      image: '/hero/slide1_blackfriday.jpg',
-      statText: 'Ofertas até 60% OFF',
-      statSub: 'Vitória • Vila Velha • Serra'
-    },
-    {
-      id: 2,
-      isBlackFriday: false,
-      badge: 'Dermocosméticos',
-      badgeClass: 'bg-emerald-700 text-white',
-      highlight: 'Verão Capixaba',
-      title: 'Proteção Solar e Cuidados de Verão',
-      subtitle: 'As melhores marcas dermatológicas: La Roche-Posay, CeraVe e Vichy.',
-      actionText: 'Dermocosméticos',
-      actionCategory: 'dermocosmeticos',
-      image: '/hero/slide2_dermo.jpg',
-      statText: 'Leve 2 Pague 1',
-      statSub: 'Protetores selecionados'
-    },
-    {
-      id: 3,
-      isBlackFriday: false,
-      badge: 'Farmácia Popular',
-      badgeClass: 'bg-[#006837] text-white',
-      highlight: '100% Gratuito',
-      title: 'Medicamentos pelo SUS Grátis',
-      subtitle: 'Tratamentos para pressão alta, diabetes e asma sem custos na Green Farmes.',
-      actionText: 'Enviar Receita',
-      actionCategory: 'prescription',
-      image: '/hero/slide3_popular.jpg',
-      statText: 'SUS Gratuito',
-      statSub: 'Atendimento no WhatsApp'
-    },
-    {
-      id: 4,
-      isBlackFriday: false,
-      badge: 'Vitaminas & Imunidade',
-      badgeClass: 'bg-amber-600 text-white',
-      highlight: 'Até 40% OFF',
-      title: 'Energia e Imunidade Reforçada',
-      subtitle: 'Vitamina C, Zinco, Ômega 3 e multivitamínicos para toda a sua família.',
-      actionText: 'Ver Vitaminas',
-      actionCategory: 'vitaminas',
-      image: '/hero/slide4_vitaminas.jpg',
-      statText: 'Imunidade Forte',
-      statSub: 'Redoxon, Centrum e mais'
-    },
-    {
-      id: 5,
-      isBlackFriday: false,
-      badge: 'Mamãe & Bebê',
-      badgeClass: 'bg-sky-600 text-white',
-      highlight: 'Super Combos',
-      title: 'Cuidado Especial para o seu Bebê',
-      subtitle: 'Fraldas Pampers, fórmulas Nan Supreme, lenços e pomadas com desconto.',
-      actionText: 'Linha Infantil',
-      actionCategory: 'mamae-bebe',
-      image: '/hero/slide5_bebe.jpg',
-      statText: 'Combos Econômicos',
-      statSub: 'Fraldas e Fórmulas'
-    },
-    {
-      id: 6,
-      isBlackFriday: false,
-      badge: 'Genéricos de Confiança',
-      badgeClass: 'bg-amber-500 text-slate-900',
-      highlight: 'Economize até 70%',
-      title: 'Genéricos com Procedência Garantida',
-      subtitle: 'A mesma eficácia pelo menor preço: Medley, EMS, Eurofarma e Sanofi.',
-      actionText: 'Ver Genéricos',
-      actionCategory: 'medicamentos',
-      image: '/hero/slide6_genericos.jpg',
-      statText: 'Economize até 70%',
-      statSub: 'Mesmo princípio ativo'
-    },
-    {
-      id: 7,
-      isBlackFriday: false,
-      badge: 'Manipulação Green Farmes',
-      badgeClass: 'bg-teal-600 text-white',
-      highlight: 'Fórmulas Sob Medida',
-      title: 'Manipulação com Orçamento Online',
-      subtitle: 'Envie a foto da sua receita médica e receba orçamento rápido no WhatsApp.',
-      actionText: 'Cotar Fórmula',
-      actionCategory: 'prescription',
-      image: '/hero/slide7_manipulacao.jpg',
-      statText: 'Orçamento Rápido',
-      statSub: 'Laboratório Certificado'
-    },
-    {
-      id: 8,
-      isBlackFriday: false,
-      badge: 'Espaço Mais Saúde',
-      badgeClass: 'bg-[#006837] text-white',
-      highlight: 'Atendimento Farmacêutico',
-      title: 'Testes Rápidos, Vacinas e Cuidados',
-      subtitle: 'Aferição de pressão arterial, glicemia, bioimpedância e curativos.',
-      actionText: 'Conhecer Serviços',
-      actionCategory: 'cuidados',
-      image: '/hero/slide8_servicos.jpg',
-      statText: 'Farmacêutico Presente',
-      statSub: 'Lojas na Grande Vitória'
-    }
-  ];
+  const slides = customSlides && customSlides.length > 0 ? customSlides : DEFAULT_SITE_SECTIONS.hero_slides;
 
   useEffect(() => {
     const timer = setInterval(() => {
