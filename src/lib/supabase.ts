@@ -1,19 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
 import { Product } from '../types';
 
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL || 'https://bzivnuryhkkwsxcjssln.supabase.co';
-const supabaseAnonKey =
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  'sb_publishable_24GJrZlJI7TxAcMcDI9jng_etcAFblX';
+const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabaseAnonKey || 'placeholder-key',
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
   }
-});
+);
 
 export interface ProductRow {
   id: string;
@@ -91,7 +94,24 @@ export function productToRow(product: Product): ProductRow {
   };
 }
 
+export async function verifyIsAdmin(): Promise<boolean> {
+  if (!isSupabaseConfigured) return false;
+  try {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) return false;
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', userData.user.id)
+      .maybeSingle();
+    return !error && Boolean(data);
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchProductsFromSupabase(): Promise<Product[] | null> {
+  if (!isSupabaseConfigured) return null;
   try {
     const { data, error } = await supabase
       .from('products')
@@ -109,6 +129,7 @@ export async function fetchProductsFromSupabase(): Promise<Product[] | null> {
 }
 
 export async function upsertProductInSupabase(product: Product): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: 'Banco de dados não configurado nas variáveis de ambiente.' };
   const { error } = await supabase
     .from('products')
     .upsert(productToRow(product), { onConflict: 'id' });
@@ -117,6 +138,7 @@ export async function upsertProductInSupabase(product: Product): Promise<{ error
 }
 
 export async function deleteProductFromSupabase(id: string): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: 'Banco de dados não configurado nas variáveis de ambiente.' };
   const { error } = await supabase.from('products').delete().eq('id', id);
   return { error: error ? error.message : null };
 }
@@ -131,6 +153,7 @@ export interface InsufficientStockItem {
 export async function decrementProductsStockInSupabase(
   items: Array<{ id: string; quantity: number }>
 ): Promise<{ ok: boolean; insufficient?: InsufficientStockItem[]; error?: string }> {
+  if (!isSupabaseConfigured) return { ok: false, error: 'Banco não configurado' };
   try {
     const { data, error } = await supabase.rpc('decrement_products_stock', {
       p_items: items

@@ -18,12 +18,16 @@ import {
   Sparkles,
   ExternalLink,
   RefreshCw,
-  Database
+  Database,
+  Ban,
+  CheckCircle2
 } from 'lucide-react';
 import { Product } from '../types';
 import { Logo } from './Logo';
 import {
   supabase,
+  isSupabaseConfigured,
+  verifyIsAdmin,
   upsertProductInSupabase,
   deleteProductFromSupabase
 } from '../lib/supabase';
@@ -78,14 +82,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   isSupabaseSynced,
   onRefreshFromSupabase
 }) => {
-  // Auth state
+  // Auth state (100% Supabase Auth + verificação na tabela admin_users, sem credenciais no código)
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [email, setEmail] = useState('admin@greenfarmes.com.br');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
-  const [authMode, setAuthMode] = useState<'supabase' | 'local'>('supabase');
 
   // List & filter state
   const [searchTerm, setSearchTerm] = useState('');
@@ -114,21 +117,29 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     window.setTimeout(() => setToast(null), 3200);
   };
 
-  // Check existing Supabase session on mount
+  // Check existing Supabase session + admin_users authorization on mount
   useEffect(() => {
     let mounted = true;
     const checkSession = async () => {
       try {
+        if (!isSupabaseConfigured) {
+          if (mounted) setIsAuthenticated(false);
+          return;
+        }
         const { data } = await supabase.auth.getSession();
         if (mounted && data.session) {
-          setIsAuthenticated(true);
-          setAuthMode('supabase');
-        } else if (mounted && sessionStorage.getItem('gf_admin_local') === '1') {
-          setIsAuthenticated(true);
-          setAuthMode('local');
+          const isAdmin = await verifyIsAdmin();
+          if (mounted) {
+            if (isAdmin) {
+              setIsAuthenticated(true);
+            } else {
+              await supabase.auth.signOut().catch(() => {});
+              setIsAuthenticated(false);
+            }
+          }
         }
       } catch {
-        // ignore
+        if (mounted) setIsAuthenticated(false);
       } finally {
         if (mounted) setCheckingSession(false);
       }
@@ -139,52 +150,38 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     };
   }, []);
 
-  // Perform login
+  // Perform secure login strictly via Supabase Auth + admin_users RLS
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    setAuthLoading(true);
 
-    const normalizedEmail = email.trim().toLowerCase();
+    if (!isSupabaseConfigured) {
+      setAuthError('Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas Environment Variables da Vercel.');
+      return;
+    }
+
+    setAuthLoading(true);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
+        email: email.trim().toLowerCase(),
         password
       });
 
-      if (!error && data.session) {
-        setIsAuthenticated(true);
-        setAuthMode('supabase');
-        await onRefreshFromSupabase();
-        setAuthLoading(false);
+      if (error || !data.session) {
+        setAuthError('E-mail ou senha inválidos.');
         return;
       }
 
-      // Se for o login padrão da Green Farmes e ainda não existir no Auth, tenta criar automaticamente
-      if (normalizedEmail === 'admin@greenfarmes.com.br' && password === 'GreenFarmes@2026') {
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: normalizedEmail,
-          password
-        });
-
-        if (!signUpError && signUpData.session) {
-          setIsAuthenticated(true);
-          setAuthMode('supabase');
-          await onRefreshFromSupabase();
-          setAuthLoading(false);
-          return;
-        }
-
-        // Permite entrar em modo de configuração/contingência caso o SQL ou confirmação de e-mail ainda não tenha sido feito
-        sessionStorage.setItem('gf_admin_local', '1');
-        setIsAuthenticated(true);
-        setAuthMode('local');
-        setAuthLoading(false);
+      const isAdmin = await verifyIsAdmin();
+      if (!isAdmin) {
+        await supabase.auth.signOut().catch(() => {});
+        setAuthError('Esta conta não tem permissão de administrador.');
         return;
       }
 
-      setAuthError('E-mail ou senha incorretos. Verifique suas credenciais.');
+      setIsAuthenticated(true);
+      await onRefreshFromSupabase();
     } catch {
       setAuthError('Não foi possível conectar ao servidor de autenticação.');
     } finally {
@@ -194,9 +191,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   const handleLogout = async () => {
     await supabase.auth.signOut().catch(() => {});
-    sessionStorage.removeItem('gf_admin_local');
     setIsAuthenticated(false);
     setPassword('');
+  };
+
+  // Alternar rapidamente entre Esgotado (0) e Disponível (20) com 1 clique
+  const handleToggleOutOfStock = async (product: Product) => {
+    const isCurrentlyOut = product.stockCount <= 0;
+    const updated: Product = {
+      ...product,
+      stockCount: isCurrentlyOut ? 20 : 0
+    };
+
+    setSaving(true);
+    try {
+      const { error } = await upsertProductInSupabase(updated);
+      if (error) {
+        showToast('Erro ao atualizar estoque. Verifique sua conexão.');
+        return;
+      }
+      onProductsChange(products.map((p) => (p.id === updated.id ? updated : p)));
+      showToast(isCurrentlyOut ? 'Produto recolocado em estoque (20 un.)!' : 'Produto marcado como ESGOTADO!');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Search images via serverless API
@@ -403,7 +421,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@greenfarmes.com.br"
+                  placeholder="seu@email.com"
                   className="w-full pl-10 pr-3 py-3 text-sm border border-slate-300 rounded-xl focus:border-[#006837] focus:ring-2 focus:ring-[#006837]/20 outline-none"
                 />
               </div>
@@ -482,13 +500,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="flex items-center gap-1.5 text-[10px] text-emerald-100">
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    isSupabaseSynced && authMode === 'supabase' ? 'bg-[#4CC31E]' : 'bg-amber-400'
+                    isSupabaseSynced ? 'bg-[#4CC31E]' : 'bg-amber-400'
                   }`}
                 />
                 <span>
-                  {isSupabaseSynced && authMode === 'supabase'
+                  {isSupabaseSynced
                     ? 'Conectado ao Supabase'
-                    : 'Aguardando SQL no Supabase'}
+                    : 'Sincronizando...'}
                 </span>
               </div>
             </div>
@@ -517,14 +535,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       </header>
 
       <main className="max-w-5xl mx-auto px-3 sm:px-4 py-4 space-y-4">
-        {/* Status Banner if Supabase SQL not yet applied */}
-        {(!isSupabaseSynced || authMode === 'local') && (
+        {/* Status Banner if Supabase env vars missing */}
+        {!isSupabaseConfigured && (
           <div className="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 flex items-start gap-2.5">
             <Database className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-bold">Banco de dados aguardando ativação no Supabase</p>
+              <p className="font-bold">Variáveis de ambiente do Supabase não configuradas</p>
               <p className="text-[11px] leading-relaxed">
-                Rode o arquivo <code className="bg-amber-100 px-1 rounded font-mono">supabase/schema.sql</code> no SQL Editor do seu Supabase para salvar alterações permanentemente na nuvem. Enquanto isso, suas edições já funcionam neste dispositivo.
+                Adicione <code className="bg-amber-100 px-1 rounded font-mono">VITE_SUPABASE_URL</code> e <code className="bg-amber-100 px-1 rounded font-mono">VITE_SUPABASE_ANON_KEY</code> na Vercel.
               </p>
             </div>
           </div>
@@ -657,14 +675,35 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="flex flex-col gap-1.5 shrink-0">
                   <button
                     onClick={() => openEditModal(product)}
-                    className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#006837] hover:bg-[#004D29] text-white text-xs font-bold active:scale-95 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-[#006837] hover:bg-[#004D29] text-white text-[11px] font-bold active:scale-95 transition-all cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Editar</span>
                   </button>
                   <button
+                    onClick={() => handleToggleOutOfStock(product)}
+                    disabled={saving}
+                    className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold active:scale-95 transition-all cursor-pointer disabled:opacity-50 ${
+                      product.stockCount <= 0
+                        ? 'bg-[#4CC31E] hover:bg-[#3FA614] text-black'
+                        : 'bg-black hover:bg-slate-800 text-white'
+                    }`}
+                  >
+                    {product.stockCount <= 0 ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Repor</span>
+                      </>
+                    ) : (
+                      <>
+                        <Ban className="w-3.5 h-3.5" />
+                        <span>Esgotar</span>
+                      </>
+                    )}
+                  </button>
+                  <button
                     onClick={() => setConfirmDeleteId(product.id)}
-                    className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold active:scale-95 transition-all cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Excluir</span>
@@ -1000,6 +1039,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   />
                 </div>
                 <div className="flex flex-col justify-center gap-2 pt-2">
+                  <label className="flex items-center gap-2 text-xs font-bold text-slate-900 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editingProduct.stockCount <= 0}
+                      onChange={(e) =>
+                        setEditingProduct({
+                          ...editingProduct,
+                          stockCount: e.target.checked ? 0 : Math.max(10, editingProduct.stockCount || 10)
+                        })
+                      }
+                      className="w-4 h-4 accent-black rounded"
+                    />
+                    <span>Marcar como Esgotado</span>
+                  </label>
                   <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
