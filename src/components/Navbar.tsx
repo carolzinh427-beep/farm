@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Logo } from './Logo';
+import { formatEmailOptimized } from '../lib/supabase';
 import { 
   Search, 
   MapPin, 
@@ -35,6 +36,7 @@ interface NavbarProps {
   onSearchChange: (query: string) => void;
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
+  userEmail?: string | null;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -48,7 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
   selectedCategory,
-  onSelectCategory
+  onSelectCategory,
+  userEmail
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -71,23 +74,34 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* 1. MOBILE HEADER (GREEN FARMES) */}
       {/* ======================================================== */}
       <div className="lg:hidden w-full">
-        {/* Sub-bar: 'Ver cupons' and 'Acompanhar pedido' */}
-        <div className="bg-[#004D29] text-emerald-100 px-4 py-1.5 flex items-center justify-around border-b border-emerald-500/20 text-[11px] font-semibold">
+        {/* Sub-bar: 'Ver cupons', 'Acompanhar pedido' e e-mail otimizado quando logado */}
+        <div className="bg-[#004D29] text-emerald-100 px-3 py-1.5 flex items-center justify-around border-b border-emerald-500/20 text-[11px] font-semibold gap-2">
           <button
             onClick={() => onSelectCategory('ofertas')}
-            className="flex items-center gap-1.5 hover:text-white cursor-pointer"
+            className="flex items-center gap-1 hover:text-white cursor-pointer shrink-0"
           >
             <Tag className="w-3.5 h-3.5 text-emerald-300" />
             <span>Ver cupons</span>
           </button>
           <span className="text-emerald-600/60">|</span>
-          <button
-            onClick={onOpenOrders}
-            className="flex items-center gap-1.5 hover:text-white cursor-pointer"
-          >
-            <Package className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Acompanhar pedido</span>
-          </button>
+          {userEmail ? (
+            <button
+              onClick={onOpenAuth}
+              className="flex items-center gap-1 text-[#9BFF5C] hover:text-white cursor-pointer truncate max-w-[165px]"
+              title={formatEmailOptimized(userEmail)}
+            >
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{formatEmailOptimized(userEmail)}</span>
+            </button>
+          ) : (
+            <button
+              onClick={onOpenOrders}
+              className="flex items-center gap-1 hover:text-white cursor-pointer shrink-0"
+            >
+              <Package className="w-3.5 h-3.5 text-emerald-300" />
+              <span>Acompanhar pedido</span>
+            </button>
+          )}
         </div>
 
         {/* Main Brand Green Header Bar (+3mm vertical, +2mm gap from logo to search, perfectly centered) */}
@@ -115,10 +129,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center justify-end gap-2.5 w-16">
               <button
                 onClick={onOpenAuth}
-                className="p-1 text-white hover:text-emerald-200 cursor-pointer"
-                aria-label="Entrar ou cadastrar"
+                className="p-1 text-white hover:text-emerald-200 relative cursor-pointer"
+                aria-label={userEmail ? `Conta: ${formatEmailOptimized(userEmail)}` : 'Entrar ou cadastrar'}
+                title={userEmail ? formatEmailOptimized(userEmail) : 'Entrar ou cadastrar'}
               >
                 <User className="w-6 h-6 stroke-[2]" />
+                {userEmail && (
+                  <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-[#4CC31E] ring-2 ring-[#006837]" />
+                )}
               </button>
 
               <button
@@ -252,17 +270,31 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                 </button>
 
-                {/* Boas-vindas! Entrar ou cadastrar */}
+                {/* Boas-vindas! Entrar ou cadastrar / E-mail otimizado quando logado */}
                 <button
                   onClick={onOpenAuth}
                   className="flex items-center gap-2 hover:opacity-85 transition-opacity text-left group cursor-pointer"
                 >
-                  <div className="text-emerald-300 group-hover:scale-105 transition-transform">
+                  <div className="text-emerald-300 group-hover:scale-105 transition-transform relative">
                     <User className="w-6 h-6 stroke-[1.8]" />
+                    {userEmail && (
+                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#4CC31E] ring-2 ring-[#006837]" />
+                    )}
                   </div>
                   <div className="leading-tight">
-                    <span className="text-[11px] text-emerald-200/90 block">Boas-vindas!</span>
-                    <span className="text-xs font-bold text-white block whitespace-nowrap">Entrar ou cadastrar</span>
+                    {userEmail ? (
+                      <>
+                        <span className="text-[11px] text-[#4CC31E] font-bold block">Conectado</span>
+                        <span className="text-xs font-bold text-white block max-w-[135px] truncate">
+                          {formatEmailOptimized(userEmail)}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-[11px] text-emerald-200/90 block">Boas-vindas!</span>
+                        <span className="text-xs font-bold text-white block whitespace-nowrap">Entrar ou cadastrar</span>
+                      </>
+                    )}
                   </div>
                 </button>
 
@@ -338,10 +370,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-100">
             <button
               onClick={() => { onOpenAuth(); setMobileMenuOpen(false); }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 bg-emerald-50 text-[#006837] rounded-lg font-bold text-xs"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 bg-emerald-50 text-[#006837] rounded-lg font-bold text-xs truncate"
             >
-              <User className="w-4 h-4" />
-              <span>Entrar / Cadastrar</span>
+              <User className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                {userEmail ? formatEmailOptimized(userEmail) : 'Entrar / Cadastrar'}
+              </span>
             </button>
             <button
               onClick={() => { onOpenOrders(); setMobileMenuOpen(false); }}

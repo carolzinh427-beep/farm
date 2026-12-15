@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { PRODUCTS, ES_CITIES } from './data/products';
 import { Product, CartItem } from './types';
-import { fetchProductsFromSupabase, decrementProductsStockInSupabase } from './lib/supabase';
+import { supabase, isSupabaseConfigured, fetchProductsFromSupabase, decrementProductsStockInSupabase } from './lib/supabase';
 import { AdminPanel } from './components/AdminPanel';
 import { Navbar } from './components/Navbar';
 import { HeroSlider } from './components/HeroSlider';
@@ -58,6 +58,26 @@ export const App: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  // Sincroniza sessão do cliente autenticado via Supabase Auth
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        setUserEmail(data.session.user.email || null);
+        setUserId(data.session.user.id);
+      }
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email || null);
+      setUserId(session?.user?.id || null);
+    });
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   const loadFromSupabase = useCallback(async () => {
     const remote = await fetchProductsFromSupabase();
@@ -310,6 +330,7 @@ export const App: React.FC = () => {
         onSearchChange={setSearchQuery}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
+        userEmail={userEmail}
       />
 
       {/* Story Category Bubbles (Exact Rosário Aesthetic) & Hero Banner */}
@@ -513,6 +534,12 @@ export const App: React.FC = () => {
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
+        userEmail={userEmail}
+        userId={userId}
+        onAuthSuccess={(email, id) => {
+          setUserEmail(email);
+          setUserId(id);
+        }}
       />
 
       <OrdersModal

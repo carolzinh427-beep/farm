@@ -258,3 +258,54 @@ $$;
 
 revoke all on function public.decrement_products_stock(jsonb) from public;
 grant execute on function public.decrement_products_stock(jsonb) to anon, authenticated;
+
+-- 7. Tabela de Clientes com Proteção LGPD (Lei nº 13.709/2018) e RLS estrito
+create table if not exists public.customers (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  email text not null,
+  lgpd_consent boolean not null default false,
+  lgpd_consent_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.customers enable row level security;
+
+grant select, insert, update, delete on public.customers to authenticated;
+
+drop trigger if exists trg_customers_updated_at on public.customers;
+create trigger trg_customers_updated_at
+  before update on public.customers
+  for each row
+  execute function public.set_updated_at();
+
+-- Cada cliente acessa, atualiza ou exclui EXCLUSIVAMENTE seus próprios dados (LGPD)
+drop policy if exists "customers_select_own" on public.customers;
+create policy "customers_select_own"
+  on public.customers
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "customers_insert_own" on public.customers;
+create policy "customers_insert_own"
+  on public.customers
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id and lgpd_consent = true);
+
+drop policy if exists "customers_update_own" on public.customers;
+create policy "customers_update_own"
+  on public.customers
+  for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "customers_delete_own" on public.customers;
+create policy "customers_delete_own"
+  on public.customers
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);

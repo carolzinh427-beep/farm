@@ -177,3 +177,65 @@ export async function decrementProductsStockInSupabase(
     return { ok: false, error: 'Falha de conexão com o banco de dados' };
   }
 }
+
+export interface CustomerProfile {
+  user_id: string;
+  full_name: string;
+  email: string;
+  lgpd_consent: boolean;
+  lgpd_consent_at: string | null;
+}
+
+/**
+ * Formata o e-mail de forma otimizada e segura para exibição na tela (LGPD):
+ * Ex: "joao.silva@gmail.com" -> "joa•••@gmail.com"
+ */
+export function formatEmailOptimized(email: string): string {
+  const clean = (email || '').trim();
+  const atIndex = clean.indexOf('@');
+  if (atIndex <= 0) return clean;
+  const local = clean.slice(0, atIndex);
+  const domain = clean.slice(atIndex + 1);
+  const visible = local.length <= 3 ? local.slice(0, 1) : local.slice(0, 3);
+  return `${visible}•••@${domain}`;
+}
+
+export async function saveCustomerProfile(params: {
+  userId: string;
+  fullName: string;
+  email: string;
+}): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: 'Banco de dados não configurado.' };
+  const { error } = await supabase.from('customers').upsert(
+    {
+      user_id: params.userId,
+      full_name: params.fullName.trim(),
+      email: params.email.trim().toLowerCase(),
+      lgpd_consent: true,
+      lgpd_consent_at: new Date().toISOString()
+    },
+    { onConflict: 'user_id' }
+  );
+  return { error: error ? error.message : null };
+}
+
+export async function fetchOwnCustomerProfile(userId: string): Promise<CustomerProfile | null> {
+  if (!isSupabaseConfigured) return null;
+  try {
+    const { data, error } = await supabase
+      .from('customers')
+      .select('user_id, full_name, email, lgpd_consent, lgpd_consent_at')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data as CustomerProfile;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteOwnCustomerData(userId: string): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: 'Banco de dados não configurado.' };
+  const { error } = await supabase.from('customers').delete().eq('user_id', userId);
+  return { error: error ? error.message : null };
+}
