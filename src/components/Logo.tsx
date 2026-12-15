@@ -32,25 +32,18 @@ export const Logo: React.FC<{
         wrapInDarkBg ? 'bg-[#006837] px-3 py-1.5 rounded-xl' : ''
       } ${className}`}
     >
-      {/* Coração geométrico Green Farmes: metade esquerda branca, metade direita verde folha */}
+      {/* Coração geométrico Green Farmes: metade esquerda branca, metade direita verde folha claro e vivo (fill sólido para nunca sumir) */}
       <div className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center`}>
         <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-xs" aria-hidden="true">
-          <defs>
-            <linearGradient id="gfLeafRight" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#9BFF5C" />
-              <stop offset="50%" stopColor="#6BFF2E" />
-              <stop offset="100%" stopColor="#4CE01B" />
-            </linearGradient>
-          </defs>
           {/* Metade Esquerda - Branca */}
           <path
             d="M 50 32 L 36 18 C 31 13, 23 13, 18 18 L 11 25 C 5 31, 5 41, 11 47 L 50 86 Z"
             fill="#FFFFFF"
           />
-          {/* Metade Direita - Verde Folha */}
+          {/* Metade Direita - Verde Folha Claro e Vivo */}
           <path
             d="M 50 32 L 64 18 C 69 13, 77 13, 82 18 L 89 25 C 95 31, 95 41, 89 47 L 50 86 Z"
-            fill="url(#gfLeafRight)"
+            fill="#6BFF2E"
           />
         </svg>
       </div>
