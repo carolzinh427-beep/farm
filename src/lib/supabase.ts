@@ -120,3 +120,37 @@ export async function deleteProductFromSupabase(id: string): Promise<{ error: st
   const { error } = await supabase.from('products').delete().eq('id', id);
   return { error: error ? error.message : null };
 }
+
+export interface InsufficientStockItem {
+  id: string;
+  name: string;
+  available: number;
+  requested: number;
+}
+
+export async function decrementProductsStockInSupabase(
+  items: Array<{ id: string; quantity: number }>
+): Promise<{ ok: boolean; insufficient?: InsufficientStockItem[]; error?: string }> {
+  try {
+    const { data, error } = await supabase.rpc('decrement_products_stock', {
+      p_items: items
+    });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    const result = data as { ok?: boolean; insufficient?: InsufficientStockItem[]; error?: string } | null;
+    if (!result) {
+      return { ok: false, error: 'Resposta inválida do servidor' };
+    }
+
+    return {
+      ok: Boolean(result.ok),
+      insufficient: result.insufficient,
+      error: result.error
+    };
+  } catch {
+    return { ok: false, error: 'Falha de conexão com o banco de dados' };
+  }
+}

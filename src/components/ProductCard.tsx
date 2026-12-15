@@ -9,8 +9,10 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, isInCart = false }) => {
+  const isOutOfStock = product.stockCount <= 0;
+
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group h-full relative">
+    <div className={`bg-white rounded-lg sm:rounded-xl border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden group h-full relative ${isOutOfStock ? 'opacity-75' : ''}`}>
       {/* Top badges & Image */}
       <div className="p-1.5 sm:p-2.5 pb-0 relative">
         {/* Top Badges Row */}
@@ -51,38 +53,49 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, 
           <img
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+            className={`w-full h-full object-contain transition-transform duration-200 ${isOutOfStock ? 'grayscale opacity-60' : 'group-hover:scale-105'}`}
             loading="lazy"
             decoding="async"
           />
 
+          {/* Selo Esgotado quando stockCount === 0 */}
+          {isOutOfStock && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span className="bg-black/85 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
+                Esgotado
+              </span>
+            </div>
+          )}
+
           {/* Optional Vertical Badge on the Right (e.g. SHAMPOO / HIGIENE / DERMO) */}
-          {product.verticalBadge && (
+          {product.verticalBadge && !isOutOfStock && (
             <span className="absolute top-1 right-0 bg-[#0F5132] text-white text-[7px] sm:text-[8px] font-black uppercase tracking-widest px-0.5 sm:px-1 py-1 rounded-l [writing-mode:vertical-rl] rotate-180 shadow-xs pointer-events-none">
               {product.verticalBadge}
             </span>
           )}
 
-          {/* Floating Round Red '+' Button (Exact Drogasil Style) */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onAddToCart(product);
-            }}
-            title={isInCart ? 'Adicionar mais um' : 'Adicionar à cesta'}
-            aria-label={`Adicionar ${product.name} à cesta`}
-            className={`absolute bottom-0 right-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md active:scale-90 transition-all z-10 cursor-pointer ${
-              isInCart
-                ? 'bg-[#4CC31E] hover:bg-[#3FA614] text-white'
-                : 'bg-[#006837] hover:bg-[#004D29] text-white'
-            }`}
-          >
-            {isInCart ? (
-              <Check className="w-4 h-4 stroke-[3]" />
-            ) : (
-              <Plus className="w-4 h-4 stroke-[3]" />
-            )}
-          </button>
+          {/* Floating Round '+' Button */}
+          {!isOutOfStock && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onAddToCart(product);
+              }}
+              title={isInCart ? 'Adicionar mais um' : 'Adicionar à cesta'}
+              aria-label={`Adicionar ${product.name} à cesta`}
+              className={`absolute bottom-0 right-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md active:scale-90 transition-all z-10 cursor-pointer ${
+                isInCart
+                  ? 'bg-[#4CC31E] hover:bg-[#3FA614] text-white'
+                  : 'bg-[#006837] hover:bg-[#004D29] text-white'
+              }`}
+            >
+              {isInCart ? (
+                <Check className="w-4 h-4 stroke-[3]" />
+              ) : (
+                <Plus className="w-4 h-4 stroke-[3]" />
+              )}
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CartItem } from '../types';
-import { X, Plus, Minus, Trash2, ShoppingBag, Truck, MessageCircle } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, Truck, MessageCircle, Loader2, AlertCircle } from 'lucide-react';
 import { ES_CITIES } from '../data/products';
 
 interface CartDrawerProps {
@@ -11,6 +11,7 @@ interface CartDrawerProps {
   onRemoveItem: (id: string) => void;
   selectedCity: string;
   onOpenPrescription: () => void;
+  onCheckoutConfirm: (items: CartItem[]) => Promise<{ ok: boolean; error?: string }>;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -20,8 +21,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onRemoveItem,
   selectedCity,
-  onOpenPrescription
+  onOpenPrescription,
+  onCheckoutConfirm
 }) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
   const currentCityData = ES_CITIES.find(c => c.city.toLowerCase() === selectedCity.toLowerCase()) || ES_CITIES[0];
@@ -30,14 +35,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const total = subtotal + (items.length > 0 ? shippingFee : 0);
   const totalItemsCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
-  const handleCheckoutWhatsapp = () => {
-    const itemsList = items
+  const handleCheckoutWhatsapp = async () => {
+    if (isProcessing || items.length === 0) return;
+    setCheckoutError(null);
+    setIsProcessing(true);
+
+    const itemsSnapshot = [...items];
+    const itemsList = itemsSnapshot
       .map(item => `• ${item.quantity}x ${item.name} (R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')})`)
       .join('%0A');
-    
-    const message = `*Olá, Green Farmes!*%0A%0AGostaria de fazer o seguinte pedido para entrega em *${selectedCity} - ES*:%0A%0A${itemsList}%0A%0A*Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}%0A*Frete:* ${shippingFee === 0 ? 'Grátis' : `R$ ${shippingFee.toFixed(2).replace('.', ',')}`}%0A*Total:* R$ ${total.toFixed(2).replace('.', ',')}%0A%0APor favor, confirmem o prazo de entrega expressa!`;
-    
-    window.open(`https://api.whatsapp.com/send?phone=5527995019111&text=${message}`, '_blank');
+
+    const message = `*Olá, Green Farmes!*%0A%0AGostaria de fazer o seguinte pedido para entrega em *${selectedCity} - ES*:%0A%0A${itemsList}%0A%0A*Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}%0A*Frete:* ${shippingFee === 0 ? 'Grátis' : `R$ ${shippingFee.toFixed(2).replace('.', ',')}`}%0A*Total:* R$ ${total.toFixed(2).replace('.', ',')}%0A%0APor favor, confirmem o prazo de entrega rápida!`;
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=5527995019111&text=${message}`;
+
+    try {
+      const result = await onCheckoutConfirm(itemsSnapshot);
+      if (!result.ok) {
+        setCheckoutError(result.error || 'Estoque insuficiente para um ou mais itens.');
+        return;
+      }
+
+      window.open(whatsappUrl, '_blank');
+      onClose();
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -124,6 +146,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </h4>
                   <span className="text-[10px] text-slate-400 block mt-0.5">
                     {item.dosage || item.brand}
+                    {item.stockCount <= 5 && (
+                      <span className="ml-1.5 font-bold text-amber-700">
+                        • Restam {item.stockCount} un.
+                      </span>
+                    )}
                   </span>
                   <div className="text-xs sm:text-sm font-black text-[#006837] mt-1">
                     R$ {(item.price * item.quantity).toFixed(2).replace('.', ',')}
@@ -144,8 +171,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                   <button
                     onClick={() => onUpdateQuantity(item.id, 1)}
+                    disabled={item.quantity >= item.stockCount}
                     aria-label="Aumentar quantidade"
-                    className="w-6 h-6 flex items-center justify-center text-slate-600 hover:text-emerald-700 rounded cursor-pointer"
+                    className={`w-6 h-6 flex items-center justify-center rounded ${
+                      item.quantity >= item.stockCount
+                        ? 'text-slate-300 cursor-not-allowed'
+                        : 'text-slate-600 hover:text-emerald-700 cursor-pointer'
+                    }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -180,13 +212,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
 
+            {checkoutError && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-[11px] font-semibold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                <span>{checkoutError}</span>
+              </div>
+            )}
+
             {/* WhatsApp Checkout Button */}
             <button
               onClick={handleCheckoutWhatsapp}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+              disabled={isProcessing}
+              className="w-full bg-[#006837] hover:bg-[#004D29] active:scale-98 text-white font-black py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer text-sm disabled:opacity-60"
             >
-              <MessageCircle className="w-4 h-4 fill-white shrink-0" />
-              <span>Finalizar no WhatsApp</span>
+              {isProcessing ? (
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+              ) : (
+                <MessageCircle className="w-4 h-4 fill-white shrink-0" />
+              )}
+              <span>{isProcessing ? 'Confirmando estoque...' : 'Finalizar no WhatsApp'}</span>
             </button>
 
             <button

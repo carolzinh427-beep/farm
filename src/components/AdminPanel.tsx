@@ -623,11 +623,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#006837] px-2 py-0.5 rounded-full">
                       {CATEGORIES.find((c) => c.value === product.category)?.label || product.category}
                     </span>
-                    {product.discountPercentage ? (
-                      <span className="text-[10px] font-extrabold bg-[#006837] text-white px-1.5 py-0.5 rounded">
-                        -{product.discountPercentage}%
+                    {product.stockCount <= 0 ? (
+                      <span className="text-[10px] font-extrabold bg-black text-white px-1.5 py-0.5 rounded">
+                        ESGOTADO
                       </span>
-                    ) : null}
+                    ) : (
+                      <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                        Est: {product.stockCount}
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-snug">
                     {product.name}

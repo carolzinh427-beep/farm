@@ -184,3 +184,77 @@ insert into public.products (
   ('17', 'Shampoo Anticaspa e Fortalecimento Capilar 200ml', 'cuidados', 'Darrow Doctar', 'Ação anticaspa intensiva desde a primeira aplicação sem ressecar os fios.', 46.90, 59.90, 21, 'Frasco 200ml', 4.8, 189, '/products/shampoo_dermo.jpg', false, false, 40, 'Dermatológico', false, null, null, 'CABELOS', null),
   ('18', 'Gel de Limpeza Facial Purificante Pele Oleosa 150g', 'dermocosmeticos', 'La Roche-Posay', 'Purifica suavemente a pele oleosa reduzindo o brilho excessivo ao longo do dia.', 49.90, 65.00, 23, 'Tubo 150g', 4.9, 260, '/products/effaclar.webp', false, false, 35, 'Anti-oleosidade', false, null, null, 'LIMPEZA', null)
 on conflict (id) do nothing;
+
+-- 6. Função RPC segura para baixa automática de estoque ao finalizar pedido no WhatsApp
+create or replace function public.decrement_products_stock(p_items jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_item jsonb;
+  v_id text;
+  v_qty integer;
+  v_current integer;
+  v_name text;
+  v_insufficient jsonb := '[]'::jsonb;
+begin
+  if p_items is null or jsonb_typeof(p_items) <> 'array' then
+    return jsonb_build_object('ok', false, 'error', 'Lista de itens inválida');
+  end if;
+
+  -- 1a passagem: trava linhas e valida estoque de todos os itens
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_id := v_item->>'id';
+    v_qty := greatest(0, coalesce((v_item->>'quantity')::integer, 0));
+    if v_id is null or v_qty <= 0 then
+      continue;
+    end if;
+
+    select stock_count, name
+      into v_current, v_name
+      from public.products
+      where id = v_id
+      for update;
+
+    if not found then
+      continue;
+    end if;
+
+    if v_current < v_qty then
+      v_insufficient := v_insufficient || jsonb_build_object(
+        'id', v_id,
+        'name', v_name,
+        'available', v_current,
+        'requested', v_qty
+      );
+    end if;
+  end loop;
+
+  if jsonb_array_length(v_insufficient) > 0 then
+    return jsonb_build_object('ok', false, 'insufficient', v_insufficient);
+  end if;
+
+  -- 2a passagem: desconta a quantidade comprada do estoque
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_id := v_item->>'id';
+    v_qty := greatest(0, coalesce((v_item->>'quantity')::integer, 0));
+    if v_id is null or v_qty <= 0 then
+      continue;
+    end if;
+
+    update public.products
+       set stock_count = greatest(0, stock_count - v_qty),
+           updated_at = now()
+     where id = v_id;
+  end loop;
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.decrement_products_stock(jsonb) from public;
+grant execute on function public.decrement_products_stock(jsonb) to anon, authenticated;

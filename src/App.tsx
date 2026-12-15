@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { PRODUCTS, ES_CITIES } from './data/products';
 import { Product, CartItem } from './types';
-import { fetchProductsFromSupabase } from './lib/supabase';
+import { fetchProductsFromSupabase, decrementProductsStockInSupabase } from './lib/supabase';
 import { AdminPanel } from './components/AdminPanel';
 import { Navbar } from './components/Navbar';
 import { HeroSlider } from './components/HeroSlider';
@@ -112,29 +112,54 @@ export const App: React.FC = () => {
     }
   };
 
-  // Cart operations
+  // Cart operations (respeitando estoque disponível)
   const handleAddToCart = (product: Product) => {
+    const latest = products.find((p) => p.id === product.id) || product;
+    if (latest.stockCount <= 0) {
+      setToastMessage('Este produto está esgotado no momento.');
+      setTimeout(() => setToastMessage(null), 2500);
+      return;
+    }
+
+    const existing = cartItems.find((item) => item.id === latest.id);
+    if (existing && existing.quantity >= latest.stockCount) {
+      setToastMessage(`Limite de estoque atingido (${latest.stockCount} un. disponíveis).`);
+      setTimeout(() => setToastMessage(null), 2500);
+      return;
+    }
+
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
+      const found = prev.find((item) => item.id === latest.id);
+      if (found) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === latest.id
+            ? { ...item, stockCount: latest.stockCount, quantity: Math.min(latest.stockCount, item.quantity + 1) }
+            : item
         );
       }
-      return [...prev, { ...product, quantity: 1 }];
+      return [...prev, { ...latest, quantity: 1 }];
     });
 
-    setToastMessage(`Item adicionado à cesta!`);
+    setToastMessage('Item adicionado à cesta!');
     setTimeout(() => setToastMessage(null), 2500);
   };
 
   const handleUpdateQuantity = (id: string, delta: number) => {
+    const latest = products.find((p) => p.id === id);
+    const maxStock = latest ? latest.stockCount : 999;
+
     setCartItems((prev) =>
       prev
         .map((item) => {
           if (item.id === id) {
             const newQty = item.quantity + delta;
-            return newQty > 0 ? { ...item, quantity: newQty } : null;
+            if (newQty <= 0) return null;
+            if (delta > 0 && newQty > maxStock) {
+              setToastMessage(`Limite de estoque atingido (${maxStock} un.).`);
+              setTimeout(() => setToastMessage(null), 2500);
+              return { ...item, stockCount: maxStock, quantity: maxStock };
+            }
+            return { ...item, stockCount: maxStock, quantity: newQty };
           }
           return item;
         })
@@ -144,6 +169,52 @@ export const App: React.FC = () => {
 
   const handleRemoveItem = (id: string) => {
     setCartItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  // Baixa automática de estoque ao finalizar no WhatsApp
+  const handleCheckoutConfirm = async (
+    itemsToCheckout: CartItem[]
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const payload = itemsToCheckout.map((i) => ({ id: i.id, quantity: i.quantity }));
+    const result = await decrementProductsStockInSupabase(payload);
+
+    if (!result.ok && result.insufficient && result.insufficient.length > 0) {
+      const first = result.insufficient[0];
+      await loadFromSupabase();
+      // Ajusta quantidades no carrinho para o estoque real disponível
+      setCartItems((prev) =>
+        prev
+          .map((item) => {
+            const bad = result.insufficient?.find((x) => x.id === item.id);
+            if (!bad) return item;
+            if (bad.available <= 0) return null;
+            return { ...item, stockCount: bad.available, quantity: Math.min(item.quantity, bad.available) };
+          })
+          .filter(Boolean) as CartItem[]
+      );
+      return {
+        ok: false,
+        error:
+          first.available <= 0
+            ? `"${first.name}" acabou de esgotar e foi removido da cesta.`
+            : `"${first.name}" possui apenas ${first.available} un. em estoque. Ajustamos sua cesta.`
+      };
+    }
+
+    // Atualiza estoque localmente imediatamente (e recarrega do Supabase se sincronizado)
+    const nextProducts = products.map((p) => {
+      const bought = itemsToCheckout.find((i) => i.id === p.id);
+      if (!bought) return p;
+      return { ...p, stockCount: Math.max(0, p.stockCount - bought.quantity) };
+    });
+    handleProductsChange(nextProducts);
+    setCartItems([]);
+
+    if (result.ok) {
+      loadFromSupabase();
+    }
+
+    return { ok: true };
   };
 
   // Filtered products for search or category selection
@@ -423,6 +494,7 @@ export const App: React.FC = () => {
           setIsCartOpen(false);
           setIsPrescriptionOpen(true);
         }}
+        onCheckoutConfirm={handleCheckoutConfirm}
       />
 
       <PrescriptionModal
