@@ -74,8 +74,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* 1. MOBILE HEADER (GREEN FARMES) */}
       {/* ======================================================== */}
       <div className="lg:hidden w-full">
-        {/* Main Brand Green Header Bar (+3mm vertical, +2mm gap from logo to search, perfectly centered) */}
-        <div className="bg-[#006837] px-3.5 pt-4 pb-4 text-white space-y-4 border-b-2 border-[#4CC31E]">
+        {/* Main Brand Green Header Bar (Aumentado verticalmente com respiro elegante) */}
+        <div className="bg-[#006837] px-3.5 pt-5 pb-5 text-white space-y-4 border-b-2 border-[#4CC31E]">
           <div className="flex items-center justify-between">
             {/* Left anchor: Hamburger Button */}
             <div className="flex items-center w-16">
@@ -142,19 +142,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Mobile Location Strip */}
-        <div className="bg-[#053820] text-emerald-100 px-4 py-1.5 flex items-center justify-between text-[11px] border-t border-emerald-700/40">
-          <button
-            onClick={onOpenLocation}
-            className="flex items-center gap-1.5 text-white font-medium cursor-pointer"
-          >
-            <MapPin className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Entregar em: <strong>{selectedCity}, ES</strong></span>
-            <ChevronDown className="w-3 h-3 text-emerald-300" />
-          </button>
-          <span className="text-[10px] text-emerald-300 font-bold bg-white/10 px-2 py-0.5 rounded">
-            Entrega Rápida
-          </span>
+        {/* Mobile Fast Delivery Strip (Apenas Entrega Rápida) */}
+        <div className="bg-[#004D29] text-emerald-100 px-4 py-2 flex items-center justify-center gap-1.5 text-xs font-bold tracking-wide">
+          <Truck className="w-4 h-4 text-[#6BFF2E]" />
+          <span className="text-white">Entrega Rápida</span>
         </div>
       </div>
 
@@ -197,9 +188,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Main Desktop Header (Fundo Verde Escuro) */}
+        {/* Main Desktop Header (Fundo Verde Escuro com mais respiro vertical) */}
         <div className="bg-[#006837] text-white border-b-2 border-[#4CC31E]">
-          <div className="max-w-7xl mx-auto px-4 py-3.5">
+          <div className="max-w-7xl mx-auto px-4 py-5">
             <div className="flex items-center justify-between gap-6">
               <a href="#" className="flex-shrink-0">
                 <Logo size="md" variant="white" />
