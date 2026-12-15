@@ -138,19 +138,19 @@ export const BlackFridayCampaignCards: React.FC<BlackFridayCampaignCardsProps> =
               </div>
             </div>
 
-            {/* Bottom Bar: Promotion disclaimer & BLACK VIVABEM Logo */}
+            {/* Bottom Bar: Promotion disclaimer & BLACK GREEN FARMES Logo */}
             <div className="relative z-10 flex items-end justify-between pt-1 border-t border-red-500/30">
               <span className="text-[7px] sm:text-[8px] text-white/75 leading-tight max-w-[55%]">
                 Promoção válida enquanto durarem os estoques.
               </span>
 
-              {/* BLACK VIVABEM */}
+              {/* BLACK GREEN FARMES */}
               <div className="text-right leading-none">
                 <span className="block text-[8px] sm:text-[9px] font-black tracking-wider text-black">
                   BLACK
                 </span>
-                <span className="block text-xs sm:text-base font-black tracking-tight text-white drop-shadow-sm">
-                  VIVABEM
+                <span className="block text-[11px] sm:text-sm font-black tracking-tight text-white drop-shadow-sm">
+                  GREEN FARMES
                 </span>
               </div>
             </div>

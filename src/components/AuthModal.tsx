@@ -49,17 +49,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               {isRegister ? 'Conta criada com sucesso!' : 'Login realizado com sucesso!'}
             </h3>
             <p className="text-xs text-slate-500">
-              Bem-vindo(a) à Farmácia VivaBem!
+              Bem-vindo(a) à Green Farmes!
             </p>
           </div>
         ) : (
           <div>
             <div className="text-center mb-5">
               <div className="inline-block mb-2">
-                <Logo size="sm" />
+                <Logo size="sm" variant="default" />
               </div>
               <h3 className="text-base font-black text-slate-900">
-                {isRegister ? 'Crie sua conta VivaBem' : 'Acesse sua conta'}
+                {isRegister ? 'Crie sua conta Green Farmes' : 'Acesse sua conta'}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isRegister

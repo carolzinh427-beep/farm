@@ -45,7 +45,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
       badgeClass: 'bg-red-600 text-white',
       highlight: '100% Gratuito',
       title: 'Medicamentos pelo SUS Grátis',
-      subtitle: 'Tratamentos para pressão alta, diabetes e asma sem custos na VivaBem.',
+      subtitle: 'Tratamentos para pressão alta, diabetes e asma sem custos na Green Farmes.',
       actionText: 'Enviar Receita',
       actionCategory: 'prescription',
       image: '/hero/slide3_popular.jpg',
@@ -97,7 +97,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ onOpenPrescription, onSe
     {
       id: 7,
       isBlackFriday: false,
-      badge: 'Manipulação VivaBem',
+      badge: 'Manipulação Green Farmes',
       badgeClass: 'bg-teal-600 text-white',
       highlight: 'Fórmulas Sob Medida',
       title: 'Manipulação com Orçamento Online',

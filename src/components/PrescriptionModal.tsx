@@ -26,7 +26,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
     setIsSuccess(true);
     
     // Formats WhatsApp message for pharmacist
-    const msg = `*Nova Receita Médica - Farmácia VivaBem ES*%0A%0A*Paciente:* ${name}%0A*Telefone:* ${phone}%0A*Cidade:* ${selectedCity} - ES%0A*Arquivo:* ${fileName || 'Foto da receita anexa'}%0A*Observações:* ${notes || 'Nenhuma'}%0A%0A_Aguardando orçamento e prazo de entrega expressa!_`;
+    const msg = `*Nova Receita Médica - Green Farmes*%0A%0A*Paciente:* ${name}%0A*Telefone:* ${phone}%0A*Cidade:* ${selectedCity} - ES%0A*Arquivo:* ${fileName || 'Foto da receita anexa'}%0A*Observações:* ${notes || 'Nenhuma'}%0A%0A_Aguardando orçamento e prazo de entrega expressa!_`;
     
     setTimeout(() => {
       window.open(`https://api.whatsapp.com/send?phone=5527998765432&text=${msg}`, '_blank');

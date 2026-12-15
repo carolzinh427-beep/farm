@@ -21,7 +21,7 @@ const ECOSYSTEM_ITEMS: EcosystemItem[] = [
   },
   {
     id: 'blog',
-    title: 'Blog VivaBem',
+    title: 'Blog Green Farmes',
     description: 'Conteúdos, dicas e informações sobre saúde, maternidade, alimentação saudável e beleza para o seu bem-estar.',
     image: '/ecosystem/blog.jpg',
     buttonText: 'Conhecer',
@@ -29,7 +29,7 @@ const ECOSYSTEM_ITEMS: EcosystemItem[] = [
   },
   {
     id: 'especialidades',
-    title: 'VivaBem Especialidades',
+    title: 'Green Farmes Especialidades',
     description: 'Atua com credibilidade e experiência na comercialização e suporte a medicamentos especiais e de alta complexidade.',
     image: '/ecosystem/especialidades.jpg',
     buttonText: 'Conhecer',
@@ -58,7 +58,7 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
     if (item.actionType === 'prescription' || item.actionType === 'dose_certa') {
       onOpenPrescription();
     } else {
-      const msg = encodeURIComponent(`Olá! Gostaria de saber mais sobre o serviço de ${item.title} da Farmácia VivaBem.`);
+      const msg = encodeURIComponent(`Olá! Gostaria de saber mais sobre o serviço de ${item.title} da Green Farmes.`);
       window.open(`https://wa.me/5527999990000?text=${msg}`, '_blank');
     }
   };

@@ -25,20 +25,20 @@ export const Footer: React.FC<FooterProps> = () => {
               <span className="font-bold text-white">Contato:</span> (27) 3322-9000 • <span className="font-bold text-white">WhatsApp:</span> (27) 99876-5432
             </div>
             <div>
-              <span className="font-bold text-white">E-mail:</span> atendimento@farmaciavivabem.com.br
+              <span className="font-bold text-white">E-mail:</span> atendimento@greenfarmes.com.br
             </div>
             <div>
               <span className="font-bold text-white">Loc:</span> Av. Dante Michelini, 1200 - Vitória, ES
             </div>
             <div className="text-[9.5px] text-emerald-300/75 pt-0.5 font-medium">
-              FARMÁCIA VIVABEM LTDA. | CNPJ: 18.924.512/0001-44
+              GREEN FARMES LTDA. | CNPJ: 18.924.512/0001-44
             </div>
           </div>
 
           {/* Copyright compacto */}
           <div className="pt-1.5 border-t border-[#0f4d2f] text-[9px] text-emerald-300/60 flex items-center justify-between">
-            <span>© 2026 VivaBem ES</span>
-            <span>Todos os direitos reservados</span>
+            <span>© 2026 Green Farmes</span>
+            <span>Saúde sempre com você</span>
           </div>
         </div>
 
@@ -95,12 +95,12 @@ export const Footer: React.FC<FooterProps> = () => {
             <div className="space-y-2.5">
               <Logo size="md" variant="white" />
               <p className="text-[11px] text-emerald-200/80 leading-relaxed">
-                A Farmácia VivaBem nasceu com a missão de levar saúde, cuidado e economia a todos os lares do Espírito Santo.
+                A Green Farmes nasceu com a missão de levar saúde, cuidado e economia a todos os lares. Saúde sempre com você.
               </p>
               <div className="text-[11px] text-emerald-100/90 space-y-0.5 pt-0.5">
                 <div><strong>Televendas ES:</strong> (27) 3322-9000</div>
                 <div><strong>WhatsApp Plantão:</strong> (27) 99876-5432</div>
-                <div><strong>E-mail:</strong> atendimento@farmaciavivabem.com.br</div>
+                <div><strong>E-mail:</strong> atendimento@greenfarmes.com.br</div>
               </div>
             </div>
 
@@ -151,14 +151,14 @@ export const Footer: React.FC<FooterProps> = () => {
           {/* Legal / Regulatory Bottom Row */}
           <div className="pt-3.5 text-[10px] text-emerald-300/70 leading-relaxed space-y-1">
             <p>
-              <strong>FARMÁCIA VIVABEM LTDA.</strong> | CNPJ: 18.924.512/0001-44 | Inscrição Estadual: 082.914.55-0 | Av. Dante Michelini, 1200, Loja 04 - Praia de Camburi, Vitória - ES, CEP: 29060-235. Farmacêutico Responsável Técnico: Dr. Roberto Alencar da Silva — CRF/ES nº 4812. Licença Sanitária Municipal: VISA Vitória nº 2026/04192 | Autorização de Funcionamento ANVISA: AFE 1.23456.7 | AE: 1.10982.3.
+              <strong>GREEN FARMES LTDA.</strong> | CNPJ: 18.924.512/0001-44 | Inscrição Estadual: 082.914.55-0 | Av. Dante Michelini, 1200, Loja 04 - Praia de Camburi, Vitória - ES, CEP: 29060-235. Farmacêutico Responsável Técnico: Dr. Roberto Alencar da Silva — CRF/ES nº 4812. Licença Sanitária Municipal: VISA Vitória nº 2026/04192 | Autorização de Funcionamento ANVISA: AFE 1.23456.7 | AE: 1.10982.3.
             </p>
             <p className="text-[9px] text-emerald-400/60">
               As informações contidas neste site têm caráter meramente informativo e não substituem o diagnóstico ou recomendação médica. Medicamentos sob prescrição só serão dispensados mediante apresentação de receita válida. Se persistirem os sintomas, o médico deverá ser consultado.
             </p>
             <div className="flex items-center justify-between pt-2 border-t border-[#0f4d2f] text-[10px] text-emerald-300/80">
-              <span>© 2026 Farmácia VivaBem Espírito Santo. Todos os direitos reservados.</span>
-              <span className="font-semibold text-emerald-300">Cuidando com carinho da saúde das famílias capixabas</span>
+              <span>© 2026 Green Farmes. Todos os direitos reservados.</span>
+              <span className="font-semibold text-emerald-300">Saúde sempre com você</span>
             </div>
           </div>
         </div>

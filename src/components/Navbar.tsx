@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
       {/* ======================================================== */}
-      {/* 1. MOBILE HEADER (DROGARIA ROSÁRIO AESTHETIC ADAPTED TO VIVABEM) */}
+      {/* 1. MOBILE HEADER (GREEN FARMES) */}
       {/* ======================================================== */}
       <div className="lg:hidden w-full">
         {/* Sub-bar: 'Ver cupons' and 'Acompanhar pedido' */}
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Center anchor: VivaBem Logo (Optical & Mathematical Center) */}
+            {/* Center anchor: Green Farmes Logo (Optical & Mathematical Center) */}
             <div className="flex-1 flex items-center justify-center">
               <a href="#" className="flex items-center justify-center">
                 <Logo size="md" variant="white" />
@@ -171,20 +171,20 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* ======================================================== */}
-      {/* 2. DESKTOP HEADER (FULL DROGASIL / VIVABEM CAPACITIES) */}
+      {/* 2. DESKTOP HEADER (GREEN FARMES) */}
       {/* ======================================================== */}
       <div className="hidden lg:block">
         {/* Top Strip */}
-        <div className="bg-slate-100 text-slate-700 text-xs py-1.5 px-4 border-b border-slate-200">
+        <div className="bg-[#053F24] text-emerald-100 text-xs py-1.5 px-4 border-b border-emerald-700/30">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1.5 font-semibold text-emerald-800">
-                <Truck className="w-3.5 h-3.5 text-emerald-700" />
+              <span className="flex items-center gap-1.5 font-semibold text-white">
+                <Truck className="w-3.5 h-3.5 text-emerald-300" />
                 Entrega em até 1h na Grande Vitória • ES
               </span>
-              <span className="text-slate-300">|</span>
-              <span className="flex items-center gap-1 text-slate-600">
-                <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-emerald-600/60">|</span>
+              <span className="flex items-center gap-1 text-emerald-100/90">
+                <Clock className="w-3.5 h-3.5 text-emerald-300" />
                 Plantão Farmacêutico 24 Horas
               </span>
             </div>
@@ -192,113 +192,115 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-4 text-xs">
               <button 
                 onClick={onOpenLocation}
-                className="hover:text-red-700 flex items-center gap-1 text-slate-600 font-medium transition-colors cursor-pointer"
+                className="hover:text-white flex items-center gap-1 text-emerald-100 font-medium transition-colors cursor-pointer"
               >
-                <Building2 className="w-3.5 h-3.5 text-slate-500" />
+                <Building2 className="w-3.5 h-3.5 text-emerald-300" />
                 <span>Nossas Lojas no ES</span>
               </button>
-              <span className="text-slate-300">|</span>
+              <span className="text-emerald-600/60">|</span>
               <a 
                 href="tel:2733229000" 
-                className="hover:text-red-700 flex items-center gap-1 text-slate-700 font-semibold transition-colors"
+                className="hover:text-white flex items-center gap-1 text-white font-semibold transition-colors"
               >
-                <PhoneCall className="w-3 h-3 text-red-600" />
+                <PhoneCall className="w-3 h-3 text-emerald-300" />
                 <span>Televendas: (27) 3322-9000</span>
               </a>
             </div>
           </div>
         </div>
 
-        {/* Main Desktop Header */}
-        <div className="max-w-7xl mx-auto px-4 py-3 sm:py-3.5">
-          <div className="flex items-center justify-between gap-6">
-            <a href="#" className="flex-shrink-0">
-              <Logo size="md" />
-            </a>
+        {/* Main Desktop Header (Fundo Verde Escuro) */}
+        <div className="bg-[#064E3B] text-white">
+          <div className="max-w-7xl mx-auto px-4 py-3.5">
+            <div className="flex items-center justify-between gap-6">
+              <a href="#" className="flex-shrink-0">
+                <Logo size="md" variant="white" />
+              </a>
 
-            {/* Search Bar */}
-            <div className="flex-1 max-w-xl mx-2 relative">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Buscar na VivaBem..."
-                  value={searchQuery}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full bg-[#EFEFEF] hover:bg-[#E8E8E8] focus:bg-white text-slate-900 placeholder:text-slate-500 pl-4 pr-10 py-2.5 rounded-full border border-transparent focus:border-slate-300 text-sm transition-all outline-none"
-                />
-                <button 
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-red-600"
-                  aria-label="Buscar"
+              {/* Search Bar */}
+              <div className="flex-1 max-w-xl mx-2 relative">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Buscar na Green Farmes..."
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                    className="w-full bg-white text-slate-900 placeholder:text-slate-400 pl-4 pr-10 py-2.5 rounded-full border border-transparent focus:ring-2 focus:ring-emerald-400 text-sm transition-all outline-none shadow-xs"
+                  />
+                  <button 
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-700"
+                    aria-label="Buscar"
+                  >
+                    <Search className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 4 Action Items */}
+              <div className="flex items-center gap-5 xl:gap-7 flex-shrink-0">
+                {/* Compra rápida */}
+                <button
+                  onClick={onOpenPrescription}
+                  className="flex items-center gap-2 hover:opacity-85 transition-opacity text-left group cursor-pointer"
                 >
-                  <Search className="w-5 h-5" />
+                  <div className="text-emerald-300 group-hover:scale-105 transition-transform">
+                    <FileText className="w-6 h-6 stroke-[1.8]" />
+                  </div>
+                  <div className="leading-tight">
+                    <span className="text-[11px] text-emerald-200/90 block">Compra rápida</span>
+                    <span className="text-xs font-bold text-white block whitespace-nowrap">com receita</span>
+                  </div>
+                </button>
+
+                {/* Boas-vindas! Entrar ou cadastrar */}
+                <button
+                  onClick={onOpenAuth}
+                  className="flex items-center gap-2 hover:opacity-85 transition-opacity text-left group cursor-pointer"
+                >
+                  <div className="text-emerald-300 group-hover:scale-105 transition-transform">
+                    <User className="w-6 h-6 stroke-[1.8]" />
+                  </div>
+                  <div className="leading-tight">
+                    <span className="text-[11px] text-emerald-200/90 block">Boas-vindas!</span>
+                    <span className="text-xs font-bold text-white block whitespace-nowrap">Entrar ou cadastrar</span>
+                  </div>
+                </button>
+
+                {/* Acompanhar pedidos */}
+                <button
+                  onClick={onOpenOrders}
+                  className="flex items-center gap-2 hover:opacity-85 transition-opacity text-left group cursor-pointer"
+                >
+                  <div className="text-emerald-300 group-hover:scale-105 transition-transform">
+                    <Package className="w-6 h-6 stroke-[1.8]" />
+                  </div>
+                  <div className="leading-tight">
+                    <span className="text-[11px] text-emerald-200/90 block">Acompanhar</span>
+                    <span className="text-xs font-bold text-white block whitespace-nowrap">pedidos</span>
+                  </div>
+                </button>
+
+                {/* Cesta */}
+                <button
+                  onClick={onOpenCart}
+                  className="flex items-center gap-2 hover:opacity-85 transition-opacity text-left group relative cursor-pointer"
+                >
+                  <div className="text-emerald-300 group-hover:scale-105 transition-transform relative">
+                    <ShoppingBasket className="w-6 h-6 stroke-[1.8]" />
+                    {totalItemsCount > 0 && (
+                      <span className="absolute -top-1.5 -right-2 bg-red-600 text-white font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
+                        {totalItemsCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="leading-tight">
+                    <span className="text-[11px] text-emerald-200/90 block">Cesta</span>
+                    <span className="text-xs font-bold text-white block whitespace-nowrap">
+                      {totalPrice > 0 ? `R$ ${totalPrice.toFixed(2).replace('.', ',')}` : 'R$ 0,00'}
+                    </span>
+                  </div>
                 </button>
               </div>
-            </div>
-
-            {/* 4 Action Items */}
-            <div className="flex items-center gap-5 xl:gap-7 flex-shrink-0">
-              {/* Compra rápida */}
-              <button
-                onClick={onOpenPrescription}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity text-left group cursor-pointer"
-              >
-                <div className="text-red-700 group-hover:scale-105 transition-transform">
-                  <FileText className="w-6 h-6 stroke-[1.8]" />
-                </div>
-                <div className="leading-tight">
-                  <span className="text-[11px] text-slate-500 block">Compra rápida</span>
-                  <span className="text-xs font-bold text-slate-900 block whitespace-nowrap">com receita</span>
-                </div>
-              </button>
-
-              {/* Boas-vindas! Entrar ou cadastrar */}
-              <button
-                onClick={onOpenAuth}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity text-left group cursor-pointer"
-              >
-                <div className="text-red-700 group-hover:scale-105 transition-transform">
-                  <User className="w-6 h-6 stroke-[1.8]" />
-                </div>
-                <div className="leading-tight">
-                  <span className="text-[11px] text-slate-500 block">Boas-vindas!</span>
-                  <span className="text-xs font-bold text-slate-900 block whitespace-nowrap">Entrar ou cadastrar</span>
-                </div>
-              </button>
-
-              {/* Acompanhar pedidos */}
-              <button
-                onClick={onOpenOrders}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity text-left group cursor-pointer"
-              >
-                <div className="text-red-700 group-hover:scale-105 transition-transform">
-                  <Package className="w-6 h-6 stroke-[1.8]" />
-                </div>
-                <div className="leading-tight">
-                  <span className="text-[11px] text-slate-500 block">Acompanhar</span>
-                  <span className="text-xs font-bold text-slate-900 block whitespace-nowrap">pedidos</span>
-                </div>
-              </button>
-
-              {/* Cesta */}
-              <button
-                onClick={onOpenCart}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity text-left group relative cursor-pointer"
-              >
-                <div className="text-red-700 group-hover:scale-105 transition-transform relative">
-                  <ShoppingBasket className="w-6 h-6 stroke-[1.8]" />
-                  {totalItemsCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2 bg-red-600 text-white font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
-                      {totalItemsCount}
-                    </span>
-                  )}
-                </div>
-                <div className="leading-tight">
-                  <span className="text-[11px] text-slate-500 block">Cesta</span>
-                  <span className="text-xs font-bold text-slate-900 block whitespace-nowrap">
-                    {totalPrice > 0 ? `R$ ${totalPrice.toFixed(2).replace('.', ',')}` : 'R$ 0,00'}
-                  </span>
-                </div>
-              </button>
             </div>
           </div>
         </div>

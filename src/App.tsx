@@ -210,7 +210,7 @@ export const App: React.FC = () => {
             <div className="py-1">
               <HealthServicesCarousel
                 onScheduleService={(service) => {
-                  const msg = encodeURIComponent(`Olá! Gostaria de agendar o atendimento de ${service} na Farmácia VivaBem.`);
+                  const msg = encodeURIComponent(`Olá! Gostaria de agendar o atendimento de ${service} na Green Farmes.`);
                   window.open(`https://wa.me/5527999990000?text=${msg}`, '_blank');
                 }}
               />

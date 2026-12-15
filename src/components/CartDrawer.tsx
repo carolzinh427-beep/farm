@@ -35,7 +35,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       .map(item => `• ${item.quantity}x ${item.name} (R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')})`)
       .join('%0A');
     
-    const message = `*Olá, Farmácia VivaBem ES!*%0A%0AGostaria de fazer o seguinte pedido para entrega em *${selectedCity} - ES*:%0A%0A${itemsList}%0A%0A*Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}%0A*Frete:* ${shippingFee === 0 ? 'Grátis' : `R$ ${shippingFee.toFixed(2).replace('.', ',')}`}%0A*Total:* R$ ${total.toFixed(2).replace('.', ',')}%0A%0APor favor, confirmem o prazo de entrega expressa!`;
+    const message = `*Olá, Green Farmes!*%0A%0AGostaria de fazer o seguinte pedido para entrega em *${selectedCity} - ES*:%0A%0A${itemsList}%0A%0A*Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}%0A*Frete:* ${shippingFee === 0 ? 'Grátis' : `R$ ${shippingFee.toFixed(2).replace('.', ',')}`}%0A*Total:* R$ ${total.toFixed(2).replace('.', ',')}%0A%0APor favor, confirmem o prazo de entrega expressa!`;
     
     window.open(`https://api.whatsapp.com/send?phone=5527999990000&text=${message}`, '_blank');
   };

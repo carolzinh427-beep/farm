@@ -28,7 +28,7 @@ export const BenefitStrip: React.FC<BenefitStripProps> = ({
       icon: Award,
       text: (
         <>
-          Ganhe pontos VivaBem em suas compras.
+          Ganhe pontos Green Farmes em suas compras.
         </>
       ),
       action: () => onSelectCategory('ofertas')
