@@ -1,13 +1,12 @@
 import React from 'react';
 import { Logo } from './Logo';
-import { ShieldCheck, Award, Clock, Heart, Lock } from 'lucide-react';
+import { ShieldCheck, Award, Clock, Heart } from 'lucide-react';
 
 interface FooterProps {
   onOpenPrescription?: () => void;
-  onOpenAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
+export const Footer: React.FC<FooterProps> = () => {
   return (
     <footer className="bg-[#004D29] text-emerald-100/90 border-t-2 border-[#4CC31E] w-full text-xs">
       <div className="max-w-7xl mx-auto px-3 sm:px-4">
@@ -20,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             <Logo size="sm" variant="white" />
           </div>
 
-          {/* Apenas as 4 informações essenciais solicitadas */}
+          {/* Apenas as informações essenciais solicitadas */}
           <div className="space-y-1 leading-snug">
             <div>
               <span className="font-bold text-white">Contato / WhatsApp:</span> (27) 99501-9111
@@ -39,22 +38,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
           {/* Copyright compacto */}
           <div className="pt-1.5 border-t border-[#0f4d2f] text-[9px] text-emerald-300/60 flex items-center justify-between">
             <span>© 2026 Green Farmes</span>
-            {onOpenAdmin ? (
-              <button
-                onClick={onOpenAdmin}
-                className="inline-flex items-center gap-1 text-emerald-200/80 hover:text-white font-bold cursor-pointer"
-              >
-                <Lock className="w-2.5 h-2.5" />
-                <span>Admin</span>
-              </button>
-            ) : (
-              <span>Saúde sempre com você</span>
-            )}
+            <span>Saúde sempre com você</span>
           </div>
         </div>
 
         {/* ======================================================== */}
-        {/* 2. DESKTOP / TABLET FOOTER (STRUCTURED 4-COL LAYOUT)     */}
+        {/* 2. DESKTOP / TABLET FOOTER (CLEAN 2-COL LAYOUT)          */}
         {/* ======================================================== */}
         <div className="hidden md:block py-6">
           {/* Top 4 Trust Badges Strip */}
@@ -100,12 +89,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </div>
           </div>
 
-          {/* Main 4-Column Balanced Grid */}
-          <div className="grid grid-cols-4 gap-6 py-5 border-b border-[#0f4d2f]">
+          {/* Main 2-Column Clean Grid */}
+          <div className="grid grid-cols-2 gap-8 py-5 border-b border-[#0f4d2f]">
             {/* Col 1: Institutional & Contacts */}
             <div className="space-y-2.5">
               <Logo size="md" variant="white" />
-              <p className="text-[11px] text-emerald-200/80 leading-relaxed">
+              <p className="text-[11px] text-emerald-200/80 leading-relaxed max-w-md">
                 A Green Farmes nasceu com a missão de levar saúde, cuidado e economia a todos os lares. Saúde sempre com você.
               </p>
               <div className="text-[11px] text-emerald-100/90 space-y-0.5 pt-0.5">
@@ -114,46 +103,17 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               </div>
             </div>
 
-            {/* Col 2: Lojas no ES */}
-            <div className="space-y-1.5">
-              <h4 className="text-xs font-black text-white uppercase tracking-wider text-emerald-300">
-                Lojas no Espírito Santo
-              </h4>
-              <ul className="text-[11px] space-y-1 text-emerald-200/75">
-                <li><strong className="text-white">Vitória (Matriz):</strong> Av. Dante Michelini, 1200</li>
-                <li><strong className="text-white">Vitória (Praia do Canto):</strong> Rua Aleixo Netto, 850</li>
-                <li><strong className="text-white">Vila Velha:</strong> Av. Hugo Musso, 1420</li>
-                <li><strong className="text-white">Serra:</strong> Av. Central, 600 - Laranjeiras</li>
-                <li><strong className="text-white">Cariacica:</strong> Av. Expedito Garcia, 420</li>
-              </ul>
-            </div>
-
-            {/* Col 3: Departamentos */}
-            <div className="space-y-1.5">
-              <h4 className="text-xs font-black text-white uppercase tracking-wider text-emerald-300">
-                Departamentos
-              </h4>
-              <ul className="text-[11px] space-y-1 text-emerald-200/75">
-                <li>Medicamentos de A a Z</li>
-                <li>Genéricos com Desconto</li>
-                <li>Dermocosméticos & Skincare</li>
-                <li>Mamãe e Bebê & Fraldas</li>
-                <li>Vitaminas & Imunidade</li>
-                <li>Programa Farmácia Popular</li>
-              </ul>
-            </div>
-
-            {/* Col 4: Atendimento & Ajuda */}
-            <div className="space-y-1.5">
+            {/* Col 2: Atendimento & Ajuda */}
+            <div className="space-y-1.5 md:justify-self-end">
               <h4 className="text-xs font-black text-white uppercase tracking-wider text-emerald-300">
                 Atendimento & Ajuda
               </h4>
               <ul className="text-[11px] space-y-1 text-emerald-200/75">
                 <li>Como Comprar Online</li>
-                <li>Prazos e Frete no ES</li>
+                <li>Prazos e Frete</li>
                 <li>Política de Devolução</li>
-                <li>Trabalhe Conosco no ES</li>
-                <li>Privacidade e Termos de Uso</li>
+                <li>Trabalhe Conosco</li>
+                <li>Privacidade e Termos de Uso (LGPD)</li>
               </ul>
             </div>
           </div>
@@ -168,18 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
             </p>
             <div className="flex items-center justify-between pt-2 border-t border-[#0f4d2f] text-[10px] text-emerald-300/80">
               <span>© 2026 Green Farmes. Todos os direitos reservados.</span>
-              <div className="flex items-center gap-4">
-                <span className="font-semibold text-emerald-300">Saúde sempre com você</span>
-                {onOpenAdmin && (
-                  <button
-                    onClick={onOpenAdmin}
-                    className="inline-flex items-center gap-1 text-emerald-200/75 hover:text-white font-bold cursor-pointer"
-                  >
-                    <Lock className="w-3 h-3" />
-                    <span>Painel Admin</span>
-                  </button>
-                )}
-              </div>
+              <span className="font-semibold text-emerald-300">Saúde sempre com você</span>
             </div>
           </div>
         </div>
