@@ -434,3 +434,68 @@ create policy "site_media_admin_delete"
       where user_id = (select auth.uid())
     )
   );
+
+-- 10. Tabela de Últimas Compras do Cliente (mantém automaticamente apenas as 2 últimas)
+create table if not exists public.customer_orders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  items jsonb not null,
+  total numeric(10, 2) not null check (total >= 0),
+  city text not null default 'Vitória',
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_customer_orders_user_created
+  on public.customer_orders (user_id, created_at desc);
+
+alter table public.customer_orders enable row level security;
+
+grant select, insert, delete on public.customer_orders to authenticated;
+
+drop policy if exists "customer_orders_select_own" on public.customer_orders;
+create policy "customer_orders_select_own"
+  on public.customer_orders
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "customer_orders_insert_own" on public.customer_orders;
+create policy "customer_orders_insert_own"
+  on public.customer_orders
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "customer_orders_delete_own" on public.customer_orders;
+create policy "customer_orders_delete_own"
+  on public.customer_orders
+  for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- Trigger que mantém estritamente apenas as 2 compras mais recentes por cliente
+create or replace function public.keep_last_two_orders()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  delete from public.customer_orders
+  where user_id = new.user_id
+    and id not in (
+      select id
+      from public.customer_orders
+      where user_id = new.user_id
+      order by created_at desc
+      limit 2
+    );
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_keep_last_two_orders on public.customer_orders;
+create trigger trg_keep_last_two_orders
+  after insert on public.customer_orders
+  for each row
+  execute function public.keep_last_two_orders();

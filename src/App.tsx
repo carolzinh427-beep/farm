@@ -7,7 +7,8 @@ import {
   isSupabaseConfigured,
   fetchProductsFromSupabase,
   fetchSiteSectionsFromSupabase,
-  decrementProductsStockInSupabase
+  decrementProductsStockInSupabase,
+  recordCustomerOrder
 } from './lib/supabase';
 import { AdminPanel } from './components/AdminPanel';
 import { Navbar } from './components/Navbar';
@@ -267,6 +268,25 @@ export const App: React.FC = () => {
     });
     handleProductsChange(nextProducts);
     setCartItems([]);
+
+    // Registra a compra no histórico do cliente logado (mantém apenas as últimas 2)
+    if (userId) {
+      const orderSubtotal = itemsToCheckout.reduce((acc, it) => acc + it.price * it.quantity, 0);
+      const cityInfo = ES_CITIES.find((c) => c.city.toLowerCase() === selectedCity.toLowerCase()) || ES_CITIES[0];
+      const orderTotal = orderSubtotal + (orderSubtotal >= 79 ? 0 : cityInfo.fee);
+      recordCustomerOrder({
+        userId,
+        city: selectedCity,
+        total: orderTotal,
+        items: itemsToCheckout.map((it) => ({
+          id: it.id,
+          name: it.name,
+          quantity: it.quantity,
+          price: it.price,
+          image: it.image
+        }))
+      }).catch(() => {});
+    }
 
     if (result.ok) {
       loadFromSupabase();

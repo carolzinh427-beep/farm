@@ -350,3 +350,56 @@ export async function uploadSiteImage(
     return { url: null, error: err?.message || 'Erro ao enviar imagem.' };
   }
 }
+
+// ============================================================================
+// ÚLTIMAS 2 COMPRAS DO CLIENTE
+// ============================================================================
+
+export interface CustomerOrderItem {
+  id: string;
+  name: string;
+  quantity: number;
+  price: number;
+  image?: string;
+}
+
+export interface CustomerOrder {
+  id: string;
+  user_id: string;
+  items: CustomerOrderItem[];
+  total: number;
+  city: string;
+  created_at: string;
+}
+
+export async function recordCustomerOrder(params: {
+  userId: string;
+  items: CustomerOrderItem[];
+  total: number;
+  city: string;
+}): Promise<{ error: string | null }> {
+  if (!isSupabaseConfigured) return { error: 'Banco não configurado' };
+  const { error } = await supabase.from('customer_orders').insert({
+    user_id: params.userId,
+    items: params.items,
+    total: Number(params.total),
+    city: params.city
+  });
+  return { error: error ? error.message : null };
+}
+
+export async function fetchLastTwoOrders(userId: string): Promise<CustomerOrder[]> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const { data, error } = await supabase
+      .from('customer_orders')
+      .select('id, user_id, items, total, city, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(2);
+    if (error || !data) return [];
+    return data as CustomerOrder[];
+  } catch {
+    return [];
+  }
+}

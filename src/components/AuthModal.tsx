@@ -9,7 +9,8 @@ import {
   Loader2,
   AlertCircle,
   LogOut,
-  Trash2
+  Trash2,
+  ShoppingBag
 } from 'lucide-react';
 import { Logo } from './Logo';
 import {
@@ -18,6 +19,8 @@ import {
   saveCustomerProfile,
   fetchOwnCustomerProfile,
   deleteOwnCustomerData,
+  fetchLastTwoOrders,
+  CustomerOrder,
   formatEmailOptimized
 } from '../lib/supabase';
 
@@ -46,6 +49,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [profileName, setProfileName] = useState<string | null>(null);
+  const [lastOrders, setLastOrders] = useState<CustomerOrder[]>([]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -55,6 +59,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       fetchOwnCustomerProfile(userId).then((prof) => {
         if (prof?.full_name) setProfileName(prof.full_name);
       });
+      fetchLastTwoOrders(userId).then((orders) => {
+        setLastOrders(orders);
+      });
+    } else {
+      setLastOrders([]);
     }
   }, [isOpen, userId]);
 
@@ -94,6 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           email: cleanEmail,
           password,
           options: {
+            emailRedirectTo: window.location.origin,
             data: { full_name: name.trim() }
           }
         });
@@ -107,24 +117,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        if (data.user) {
-          if (data.session) {
-            await saveCustomerProfile({
-              userId: data.user.id,
-              fullName: name.trim(),
-              email: cleanEmail
-            });
-            onAuthSuccess(cleanEmail, data.user.id);
-            setSuccessMsg('Conta criada e protegida pela LGPD! Bem-vindo(a) à Green Farmes.');
-            setTimeout(() => {
-              setSuccessMsg(null);
-              onClose();
-            }, 1400);
-          } else {
-            setSuccessMsg(
-              'Cadastro realizado! Verifique seu e-mail para confirmar sua conta e fazer login.'
-            );
+        let activeSession = data.session;
+        let activeUser = data.user;
+
+        // Se o signUp não retornou sessão imediatamente, tenta login direto
+        if (!activeSession) {
+          const signInTry = await supabase.auth.signInWithPassword({
+            email: cleanEmail,
+            password
+          });
+          if (!signInTry.error && signInTry.data.session) {
+            activeSession = signInTry.data.session;
+            activeUser = signInTry.data.user;
           }
+        }
+
+        if (activeUser && activeSession) {
+          await saveCustomerProfile({
+            userId: activeUser.id,
+            fullName: name.trim(),
+            email: cleanEmail
+          });
+          onAuthSuccess(cleanEmail, activeUser.id);
+          setSuccessMsg('Cadastro concluído! Bem-vindo(a) à Green Farmes.');
+          setTimeout(() => {
+            setSuccessMsg(null);
+            onClose();
+          }, 1200);
+        } else {
+          setErrorMsg(
+            'Cadastro criado, mas o servidor ainda exige confirmação de e-mail. Desative "Confirm email" no Supabase Auth para login imediato.'
+          );
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -225,6 +248,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <p className="text-xs font-semibold text-[#006837] mt-0.5">
                 {formatEmailOptimized(userEmail)}
               </p>
+            </div>
+
+            {/* Últimas 2 Compras do Cliente */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-black text-slate-800">
+                <ShoppingBag className="w-3.5 h-3.5 text-[#006837]" />
+                <span>Suas Últimas Compras</span>
+              </div>
+
+              {lastOrders.length === 0 ? (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 text-center">
+                  Nenhuma compra registrada ainda.
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {lastOrders.map((order) => (
+                    <div
+                      key={order.id}
+                      className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] space-y-1"
+                    >
+                      <div className="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>
+                          {new Date(order.created_at).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric'
+                          })}{' '}
+                          • {order.city}
+                        </span>
+                        <span className="font-black text-[#006837]">
+                          R$ {Number(order.total).toFixed(2).replace('.', ',')}
+                        </span>
+                      </div>
+                      <ul className="space-y-0.5 text-slate-700 font-medium">
+                        {order.items.map((it, i) => (
+                          <li key={`${it.id}-${i}`} className="truncate">
+                            • {it.quantity}x {it.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-950 flex items-start gap-2">
@@ -374,7 +441,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="w-full mt-2 bg-[#006837] hover:bg-[#004D29] active:scale-98 text-white font-extrabold py-2.5 rounded-lg shadow-sm text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{isRegister ? 'Cadastrar com Proteção LGPD' : 'Entrar na Conta'}</span>
+                <span>{isRegister ? 'Cadastrar' : 'Entrar na Conta'}</span>
               </button>
             </form>
 
