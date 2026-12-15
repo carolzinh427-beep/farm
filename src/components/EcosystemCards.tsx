@@ -20,14 +20,6 @@ const ECOSYSTEM_ITEMS: EcosystemItem[] = [
     actionType: 'prescription'
   },
   {
-    id: 'blog',
-    title: 'Blog Green Farmes',
-    description: 'Conteúdos, dicas e informações sobre saúde, maternidade, alimentação saudável e beleza para o seu bem-estar.',
-    image: '/ecosystem/blog.jpg',
-    buttonText: 'Conhecer',
-    actionType: 'blog'
-  },
-  {
     id: 'especialidades',
     title: 'Green Farmes Especialidades',
     description: 'Atua com credibilidade e experiência na comercialização e suporte a medicamentos especiais e de alta complexidade.',
@@ -95,8 +87,8 @@ export const EcosystemCards: React.FC<EcosystemCardsProps> = ({
         </div>
       </div>
 
-      {/* DESKTOP VIEW: Clean 4-Column Grid Centralizado */}
-      <div className="hidden md:grid md:grid-cols-4 gap-4 w-full">
+      {/* DESKTOP VIEW: Clean 3-Column Grid Centralizado */}
+      <div className="hidden md:grid md:grid-cols-3 gap-4 w-full">
         {ECOSYSTEM_ITEMS.map((item) => (
           <div
             key={item.id}
